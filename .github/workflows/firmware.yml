@@ -1,0 +1,69 @@
+name: Build Xiaozhi RK3308 firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/firmware.yml
+      - ci/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rk3308-firmware-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firmware:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      TZ: Asia/Shanghai
+      BR2_DL_DIR: ${{ github.workspace }}/buildroot/dl
+    steps:
+      - name: Checkout SDK
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: true
+      - name: Prepare Linux build host
+        run: bash ci/host.sh
+      - name: Restore source download cache
+        uses: actions/cache/restore@v6
+        with:
+          path: buildroot/dl
+          key: rk3308-downloads-v1-${{ github.sha }}
+          restore-keys: rk3308-downloads-v1-
+      - name: Build existing Xiaozhi board firmware
+        timeout-minutes: 320
+        run: bash ci/build.sh
+      - name: Validate and collect firmware
+        run: python3 ci/collect.py firmware
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: xiaozhi-rk3308-${{ github.run_number }}
+          path: ci-artifacts/firmware/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Collect diagnostic logs
+        if: always()
+        run: python3 ci/collect.py logs
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xiaozhi-build-logs-${{ github.run_number }}
+          path: ci-artifacts/logs/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Save source download cache
+        if: success()
+        uses: actions/cache/save@v6
+        with:
+          path: buildroot/dl
+          key: rk3308-downloads-v1-${{ github.sha }}
