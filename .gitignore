@@ -1,0 +1,30 @@
+# ===== 用户指定排除 =====
+/rtos/
+/debian/
+
+# ===== 构建产物/缓存(现在没有, 编译后会有) =====
+/output/
+/buildroot/output/
+/buildroot/dl/
+/dl/
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+.tmp_*
+/kernel/.config
+/kernel/arch/arm64/boot/Image*
+/kernel/vmlinux
+/kernel/System.map
+/buildroot/output/*/images/*.img
+
+# ===== 可选: RK3308 无 GPU, libmali 2.9G 用不上(去掉注释则排除) =====
+/external/libmali/
+
+# ===== 可选: 无浏览器需求(去掉注释则排除) =====
+/external/chromium/
+
+# ===== 大工具(>100MB, 推GitHub需LFS; 推内网无所谓) =====
+/tools/linux/PinDebug/pin_debug_tool_v1.11_for_linux.tar
+/rockdev

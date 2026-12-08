@@ -1,0 +1,16 @@
+RK_BUILDROOT_BASE_CFG="rk3308_glodon_xiaozhi_release"
+RK_ROOTFS_TYPE="squashfs"
+RK_WIFIBT_CHIP="RTL8723DS"
+RK_UBOOT_INI="RK3308MINIALL_SPI_NAND.ini"
+RK_KERNEL_CFG="rk3308_linux_defconfig"
+RK_KERNEL_CFG_FRAGMENTS="rk3308_glodon_xiaozhi_speaker.config"
+RK_KERNEL_DTS_NAME="rk3308-glodon-xiaozhi-speaker"
+RK_EXTRA_PARTITION_1_FSTYPE="ext2"
+RK_EXTRA_PARTITION_2_FSTYPE="ext2"
+RK_PARAMETER="parameter-64bit-glodon.txt"
+
+# RK_ROOTFS_DEBUG_INFO is not set
+RK_EXTRA_PARTITION_1_SRC="xiaozhi"
+# RK_RECOVERY is not set
+RK_ROOTFS_HOSTNAME_CUSTOM=y
+RK_ROOTFS_HOSTNAME="xiaozhi"

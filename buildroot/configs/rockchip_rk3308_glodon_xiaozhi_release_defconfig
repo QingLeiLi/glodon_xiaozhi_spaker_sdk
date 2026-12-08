@@ -1,0 +1,64 @@
+#include "base/base.config"
+#include "chips/rk3308_aarch64.config"
+#include "fs/vfat.config"
+#include "multimedia/audio.config"
+#include "wifibt/bt.config"
+#include "wifibt/wireless.config"
+# 不含 tools/test.config (去掉 rockchip-test/memtester/rt-tests/stress 测试套件, 省8.8MB)
+BR2_PACKAGE_EVTEST=y
+BR2_PACKAGE_I2C_TOOLS=y
+BR2_PACKAGE_IW=y
+BR2_TARGET_GENERIC_HOSTNAME="xiaozhi"
+# ===== 精简: 关闭调试/冗余 (省 ~20MB) =====
+# BR2_PACKAGE_ROCKCHIP_TEST is not set
+# BR2_PACKAGE_EUDEV_ENABLE_HWDB is not set
+# BR2_PACKAGE_STRACE is not set
+# BR2_PACKAGE_COREUTILS is not set
+# BR2_PACKAGE_PARTED is not set
+# BR2_PACKAGE_NTP is not set
+BR2_PACKAGE_BLUEZ5_UTILS_MONITOR=y
+# BR2_PACKAGE_BLUEZ5_UTILS_DEPRECATED is not set
+BR2_PACKAGE_BLUEZ_ALSA_HCITOP=y
+# BR2_PACKAGE_MEMTESTER is not set
+# BR2_PACKAGE_RT_TESTS is not set
+# BR2_PACKAGE_STRESS is not set
+# BR2_PACKAGE_STRESSAPPTEST is not set
+BR2_PACKAGE_OPUS=y
+BR2_PACKAGE_SPEEXDSP=y
+BR2_PACKAGE_OPENSSL=y
+BR2_PACKAGE_LIBCURL=y
+BR2_PACKAGE_LIBCURL_OPENSSL=y
+# ===== 去掉 pulseaudio (直接用ALSA+bluealsa, 避免抢占声卡) =====
+# BR2_PACKAGE_PULSEAUDIO is not set
+# BR2_PACKAGE_PULSEAUDIO_DAEMON is not set
+# BR2_PACKAGE_RKSCRIPT_USB_UAC1 is not set
+# BR2_PACKAGE_RKSCRIPT_USB_RNDIS is not set
+BR2_PACKAGE_RKSCRIPT_USB_UAC2=y
+BR2_PACKAGE_FDK_AAC=y
+BR2_PACKAGE_MPG123=y
+BR2_PACKAGE_CA_CERTIFICATES=y
+BR2_TARGET_GENERIC_ROOT_PASSWD="123456"
+
+# ===== 音频专用 FFmpeg：NAS/WebDAV 音乐解码 =====
+BR2_PACKAGE_FFMPEG=y
+BR2_PACKAGE_FFMPEG_GPL=n
+BR2_PACKAGE_FFMPEG_NONFREE=n
+BR2_PACKAGE_FFMPEG_FFMPEG=n
+BR2_PACKAGE_FFMPEG_FFPLAY=n
+BR2_PACKAGE_FFMPEG_FFPROBE=n
+BR2_PACKAGE_FFMPEG_XCBGRAB=n
+BR2_PACKAGE_FFMPEG_AVRESAMPLE=n
+BR2_PACKAGE_FFMPEG_POSTPROC=n
+BR2_PACKAGE_FFMPEG_SWSCALE=n
+BR2_PACKAGE_FFMPEG_ENCODERS=""
+BR2_PACKAGE_FFMPEG_DECODERS="aac aac_fixed aac_latm alac flac mp3 mp3float opus pcm_s16le vorbis"
+BR2_PACKAGE_FFMPEG_MUXERS=""
+BR2_PACKAGE_FFMPEG_DEMUXERS="aac alac flac mov mp3 ogg wav"
+BR2_PACKAGE_FFMPEG_PARSERS="aac flac mpegaudio opus vorbis"
+BR2_PACKAGE_FFMPEG_BSFS="null extract_extradata"
+BR2_PACKAGE_FFMPEG_PROTOCOLS="file http https"
+BR2_PACKAGE_FFMPEG_FILTERS=""
+BR2_PACKAGE_FFMPEG_INDEVS=n
+BR2_PACKAGE_FFMPEG_OUTDEVS=n
+BR2_PACKAGE_FFMPEG_EXTRACONF="--disable-avdevice --disable-swscale --disable-postproc --disable-avfilter --disable-doc --disable-programs"
+BR2_PACKAGE_LIBUPNP=y

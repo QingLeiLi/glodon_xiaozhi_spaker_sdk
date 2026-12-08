@@ -1,0 +1,67 @@
+{
+  "device": {
+    "name": "小智音箱",
+    "bt_name": "小智音箱",
+    "web_port": 80
+  },
+  "audio": {
+    "volume": 60,
+    "duck": 25
+  },
+  "voice": {
+    "enabled": false,
+    "continuous": false,
+    "bargein": true,
+    "mic_mute": false,
+    "wakeup": "你好小智",
+    "ota_url": "https://api.tenclass.net/xiaozhi/ota/",
+    "ws_url": "",
+    "token": "",
+    "client_id": ""
+  },
+  "wifi": {
+    "ssid": ""
+  },
+  "bt": {
+    "codec": "aac"
+  },
+  "nas": {
+    "url": "",
+    "user": "",
+    "pass": ""
+  },
+  "services": {
+    "dropbear": true,
+    "mdns": true,
+    "dlna": false,
+    "uac_muted": false
+  },
+  "keys": {
+    "play": "auto",
+    "mic": "mic_mute",
+    "mic_long": "netconfig"
+  },
+  "led": {
+    "enabled": true,
+    "brightness": 80,
+    "mode": "status",
+    "color": "blue",
+    "states": {
+      "boot": {"color": "green", "effect": "blink"},
+      "provision": {"color": "blue", "effect": "blink"},
+      "connecting": {"color": "blue", "effect": "blink"},
+      "idle": {"color": "green", "effect": "blink"},
+      "listening": {"color": "red", "effect": "solid"},
+      "thinking": {"color": "magenta", "effect": "blink"},
+      "speaking": {"color": "green", "effect": "solid"},
+      "bt_playing": {"color": "blue", "effect": "solid"},
+      "music": {"color": "cyan", "effect": "solid"},
+      "ota": {"color": "red", "effect": "blink"},
+      "error": {"color": "red", "effect": "blink"}
+    }
+  },
+  "music": {
+    "stations": [],
+    "favorites": []
+  }
+}

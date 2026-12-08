@@ -1,0 +1,46 @@
+#!/bin/sh
+# Always expose UAC2 alongside ADB. This is system configuration, not an app toggle.
+G=/sys/kernel/config/usb_gadget/rockchip
+FUNC=$G/functions/uac2.0
+LINK=$G/configs/b.1/uac2.0
+
+# The ADB/configfs gadget can be created slightly after this init script starts.
+i=0
+while [ ! -d "$G" ] && [ $i -lt 20 ]; do
+    sleep 0.5
+    i=$((i + 1))
+done
+[ -d "$G" ] || exit 0
+
+i=0
+while [ ! -d "$G/configs/b.1" ] && [ $i -lt 20 ]; do
+    sleep 0.5
+    i=$((i + 1))
+done
+[ -d "$G/configs/b.1" ] || exit 0
+
+[ -e "$LINK" ] && exit 0
+
+UDC=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+[ -n "$UDC" ] || UDC=ff400000.usb
+
+if [ ! -d "$FUNC" ]; then
+    mkdir -p "$FUNC" || exit 0
+fi
+echo 3 > "$FUNC/p_chmask"
+echo 48000 > "$FUNC/p_srate"
+echo 2 > "$FUNC/p_ssize"
+echo 1 > "$FUNC/p_volume_present"
+echo 1 > "$FUNC/p_mute_present"
+echo 3 > "$FUNC/c_chmask"
+echo 48000 > "$FUNC/c_srate"
+echo 2 > "$FUNC/c_ssize"
+echo 1 > "$FUNC/c_volume_present"
+echo 1 > "$FUNC/c_mute_present"
+echo UAC2 > "$FUNC/function_name"
+
+echo "" > "$G/UDC" 2>/dev/null || true
+sleep 0.3
+cd "$G" || exit 0
+ln -s functions/uac2.0 configs/b.1/uac2.0 2>/dev/null || true
+echo "$UDC" > "$G/UDC" 2>/dev/null || true

@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>小智音箱 · 控制台</title>
+<link rel="icon" type="image/svg+xml" href="/image/favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="180x180" href="/image/favicon.png?v=2">
+<link rel="apple-touch-icon" href="/image/favicon.png?v=2">
+<script>
+  try {
+    var h = new Date().getHours();
+    document.documentElement.dataset.theme = (h >= 6 && h < 18) ? "light" : "dark";
+  } catch (e) {}
+</script>
+<link rel="preload" href="/font/HarmonyOS-Sans-SC.woff2?v=3" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=notagline">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">跳到主要内容</a>
+<div class="bg-glow"></div>
+
+<div class="app-shell">
+<aside class="sidebar" id="sidebar" aria-label="设备导航">
+  <div class="sidebar-brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <rect x="5" y="2.5" width="14" height="19" rx="3"></rect>
+        <circle cx="12" cy="15" r="3.2"></circle>
+        <circle cx="12" cy="7" r="1.2" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1 id="deviceName">小智音箱</h1>
+      <span class="sub"><i class="dot" id="connDot" aria-hidden="true"></i><span id="stateText" aria-live="polite">连接中…</span></span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav" id="tabs" aria-label="主导航">
+    <button data-tab="overview" class="active" aria-current="page">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>概览</span>
+    </button>
+    <button data-tab="wifi">
+      <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>网络</span>
+    </button>
+    <button data-tab="bt">
+      <svg viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg><span>蓝牙</span>
+    </button>
+    <button data-tab="library">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>音乐</span>
+    </button>
+    <button data-tab="music">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg><span>电台</span>
+    </button>
+    <button data-tab="voice">
+      <svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M2 14h2M20 14h2"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg><span>小智</span>
+    </button>
+    <button data-tab="light">
+      <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>灯光</span>
+    </button>
+    <button data-tab="keys" class="hidden">
+      <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>按键</span>
+    </button>
+    <button data-tab="services">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.97 4.5H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.88V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg><span>服务</span>
+    </button>
+    <button data-tab="system">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>日志</span>
+    </button>
+    <button data-tab="about" class="tab-about-bottom">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>关于</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-foot">
+    <button class="sidebar-reboot" id="btnReboot" type="button">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      <span>重启设备</span>
+    </button>
+    <div class="sidebar-signature">
+      <span class="sidebar-name">Ice_BingQi冰奇</span>
+      <span class="chip" id="verChip">v0.1.5</span>
+    </div>
+  </div>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="main-area">
+  <header class="mobile-bar">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="打开菜单" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <strong id="mobileTitle">概览</strong>
+  </header>
+
+  <main id="mainContent" tabindex="-1">
+  <!-- 概览 -->
+  <section class="tab-panel active" id="tab-overview">
+    <div class="card">
+      <div class="card-head"><span>系统信息</span><button class="ghost" id="btnSysRefresh">刷新</button></div>
+      <div class="sys-grid">
+        <div class="kv"><span>主机名</span><b id="sysHost">—</b></div>
+        <div class="kv"><span>架构</span><b class="mono" id="sysArch">—</b></div>
+        <div class="kv"><span>型号</span><b id="sysModel">—</b></div>
+        <div class="kv"><span>SoC 型号</span><b id="sysSoc">—</b></div>
+        <div class="kv"><span>固件版本</span><b class="mono" id="sysFirmware">—</b></div>
+        <div class="kv"><span>内核版本</span><b class="mono" id="sysKernel">—</b></div>
+        <div class="kv"><span>构建时间</span><b class="mono" id="sysBuild">—</b></div>
+        <div class="kv"><span>运行时间</span><b id="sysUptime">—</b></div>
+      </div>
+    </div>
+
+    <div class="card resource-card">
+      <div class="card-head"><span>资源占用</span><span class="small muted" id="resSummary">—</span></div>
+      <div class="res-row">
+        <div class="res-meta"><span>CPU</span><b id="resCpu">—</b></div>
+        <div class="res-bar" id="resCpuBarWrap" role="progressbar" aria-label="CPU 占用" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="resCpuBar"></i></div>
+      </div>
+      <div class="res-row">
+        <div class="res-meta"><span>内存</span><b id="resMem">—</b></div>
+        <div class="res-bar" id="resMemBarWrap" role="progressbar" aria-label="内存占用" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="resMemBar"></i></div>
+      </div>
+      <div class="res-row">
+        <div class="res-meta"><span>存储</span><b id="resDisk">—</b></div>
+        <div class="res-bar" id="resDiskBarWrap" role="progressbar" aria-label="存储占用" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="resDiskBar"></i></div>
+      </div>
+    </div>
+
+    <div class="overview-volume-row">
+      <div class="card volume-card">
+        <div class="card-head"><span>音量与麦克风</span><span class="big-num"><b id="volValue">60</b><small>%</small></span></div>
+        <div class="volume-row">
+          <button class="volume-icon" id="btnMute" title="静音 / 恢复音量" aria-label="静音或恢复音量" aria-pressed="false">
+            <svg id="iconVolOn" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="iconVolOff" class="hidden" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <input type="range" id="volume" min="0" max="100" value="60" aria-label="音量">
+          <button class="volume-icon" id="btnMicQuick" title="禁用 / 恢复麦克风" aria-label="禁用或恢复麦克风" aria-pressed="false">
+            <svg id="iconMicOn" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <svg id="iconMicOff" class="hidden" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+          </button>
+        </div>
+        <div class="meter-row mic-inline">
+          <span class="label">麦克风</span>
+          <div class="meter" id="micMeter" role="progressbar" aria-label="麦克风电平" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="micBar"></i></div>
+          <span class="mono small" id="micText">—</span>
+        </div>
+        <div class="chips" id="micChannels"></div>
+        <div class="hint">优先路由：提示音 &gt; 语音 &gt; 电台/蓝牙</div>
+      </div>
+
+      <div class="card conn-card">
+        <div class="card-head"><span>连接状态</span><span class="small muted">WiFi / 蓝牙</span></div>
+        <div class="conn-item">
+          <div class="conn-icon">
+            <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </div>
+          <div class="conn-main">
+            <span>WiFi</span>
+            <strong id="wifiStat">未连接</strong>
+            <small id="wifiSub">—</small>
+          </div>
+        </div>
+        <div class="conn-item">
+          <div class="conn-icon">
+            <svg viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          </div>
+          <div class="conn-main">
+            <span>蓝牙</span>
+            <strong id="btStat">未连接</strong>
+            <small id="btSub">—</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-page overview-player">
+      <div class="card player-main">
+        <div class="album-art" id="albumArt">
+          <div class="vinyl-disc">
+            <span class="vinyl-label">♪</span>
+            <img class="radio-cover hidden" id="radioCover" alt="">
+          </div>
+        </div>
+        <div class="player-meta">
+          <div class="row spread">
+            <span class="tag" id="playerSource">蓝牙播放器</span>
+          </div>
+          <h2 class="track-title" id="trackTitle">未在播放</h2>
+          <div class="track-artist" id="trackArtist">连接手机蓝牙并播放音乐</div>
+          <div class="track-album" id="trackAlbum">—</div>
+
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress" id="progressBar" role="progressbar" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progressFill"></i></div>
+            <div class="row spread mono small muted">
+              <span id="posNow">0:00</span><span id="posTotal">0:00</span>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <button class="skip-btn" id="npPrev" title="上一首" aria-label="上一首">
+              <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6V5Zm3 7 10 7V5L9 12Z"/></svg>
+            </button>
+            <button class="play-btn np-play" id="npPlay" title="播放/暂停" aria-label="播放或暂停">
+              <svg id="npIconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z"/></svg>
+              <svg id="npIconPause" class="hidden" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5Zm8 0h4v14h-4V5Z"/></svg>
+            </button>
+            <button class="skip-btn" id="npNext" title="下一首" aria-label="下一首">
+              <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2V5ZM15 12 5 5v14l10-7Z"/></svg>
+            </button>
+            <button class="skip-btn" id="npStop" title="停止" aria-label="停止播放">
+              <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+          </div>
+          
+        </div>
+        <div class="lyric-panel">
+          <span class="tag lyric-platform" id="playerApp">—</span>
+          <div class="lyric-lines" id="playerLyrics">
+            <canvas class="lyric-canvas" id="lyricCanvas" role="img" aria-label="歌词"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </section>
+
+  
+
+  <!-- 蓝牙 -->
+  <section class="tab-panel" id="tab-bt">
+    <div class="grid two">
+      <div class="card">
+        <div class="card-head">
+          <span>蓝牙适配器</span>
+          <label class="switch"><input type="checkbox" id="btPower" aria-label="蓝牙开关"><span></span></label>
+        </div>
+        <div class="kv"><span>名称</span><b id="btAlias">—</b></div>
+        <div class="kv"><span>地址</span><b class="mono" id="btAddr">—</b></div>
+        <div class="kv"><span>可发现</span><b id="btDiscoverable">否</b></div>
+        <div class="kv"><span>已连接</span><b id="btConnected">0 台</b></div>
+        <div class="kv"><span>音频编码</span><b id="btCodec">—</b></div>
+        <div class="kv"><span>编码策略</span><b>AAC 优先，SBC 自动回退</b></div>
+        <button class="wide" id="btnPairing">允许配对 3 分钟</button>
+        <p class="hint">打开手机蓝牙，搜索「<span id="btAlias2">小智音响-XXXX</span>」并连接。播放/暂停会通过 AVRCP 同步。</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>已配对设备</span><button class="ghost" id="btnBtRefresh">刷新</button></div>
+        <ul class="list" id="btList"><li class="empty">暂无设备</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 网络 -->
+  <section class="tab-panel" id="tab-wifi">
+    <div class="grid two">
+      <div class="card">
+        <div class="card-head"><span>当前网络</span><span class="tag" id="wifiTag">未连接</span></div>
+        <div class="kv"><span>SSID</span><b id="wifiSsid">—</b></div>
+        <div class="kv"><span>IP 地址</span><b class="mono" id="wifiIp">—</b></div>
+        <div class="kv"><span>信号</span><b id="wifiSignal">—</b></div>
+        <div class="kv"><span>访问地址</span><b class="mono" id="wifiUrl">—</b></div>
+        <div class="row wifi-actions">
+          <button class="ghost" id="btnWifiDisconnect">断开</button>
+          <button class="ghost danger" id="btnWifiForget">忘记网络</button>
+        </div>
+        <p class="hint">首次配网会开热点 <b>Xiaozhi-XXXX</b>，手机连上后打开 192.168.7.1。</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>附近的网络</span><button class="ghost" id="btnWifiScan">扫描</button></div>
+        <ul class="list" id="wifiList"><li class="empty">点击「扫描」查找 WiFi</li></ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-head"><span>手机配网</span><span class="tag" id="apTag">未开启</span></div>
+      <div class="kv"><span>热点名称</span><b id="apSsid">—</b></div>
+      <div class="kv"><span>配网地址</span><b class="mono">http://192.168.7.1/</b></div>
+      <button class="wide" id="btnAp">进入配网模式</button>
+      <p class="hint">开启后手机会失去当前网络连接：请连上热点，打开 192.168.7.1，选择 WiFi 或手动输入 SSID。连上目标网络后设备会自动退出配网模式。</p>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-head"><span>手动连接</span><span class="small muted">配网模式 / 隐藏 SSID 可用</span></div>
+      <label class="field"><span>WiFi 名称（SSID）</span><input id="manualSsid" maxlength="32" placeholder="例如 XR30-2.4G" autocomplete="off"></label>
+      <label class="field"><span>密码</span><input id="manualPass" type="password" maxlength="63" placeholder="开放网络留空" autocomplete="off"></label>
+      <label class="field inline"><input type="checkbox" id="manualShowPass"> 显示密码</label>
+      <button class="wide" id="btnManualConnect">连接这个 WiFi</button>
+      <p class="hint">提交后热点会关闭，设备会重启 WiFi 并尝试连接；成功会有提示音，之后用新 IP 或 <b>xiaozhi.local</b> 访问。</p>
+    </div>
+  </section>
+
+  <!-- 音乐 -->
+  <section class="tab-panel" id="tab-music">
+    <div class="card">
+      <div class="card-head">
+        <span>电台</span>
+        <div class="row">
+          <span class="tag" id="musicTag">未播放</span>
+          <button class="ghost" id="btnAddStation">添加自定义</button>
+          <button class="ghost" id="btnMusicStop">停止</button>
+        </div>
+      </div>
+      <div class="radio-tools">
+        <input id="stationSearch" placeholder="搜索台名或地址" autocomplete="off" aria-label="搜索电台">
+        <select id="stationFilter" aria-label="电台筛选">
+          <option value="all">全部电台</option>
+          <option value="fav">我的收藏</option>
+          <option value="custom">自定义电台</option>
+        </select>
+      </div>
+      <div class="radio-count small muted" id="stationCount">加载中…</div>
+      <div class="radio-now" id="radioNow">
+        <div class="radio-now-head"><span class="small muted">当前播放</span><b id="radioNowName">未播放</b><span class="small muted" id="radioNowFormat"></span></div>
+      </div>
+      <ul class="list station-list" id="stationList"><li class="empty">加载中…</li></ul>
+      <div class="pager" id="stationPager"></div>
+      <p class="hint">收藏和自定义会保存到设备；电台封面为可选 URL。直播源 AAC/HLS，断流会自动重试。</p>
+    </div>
+  </section>
+
+  <!-- 音乐库 -->
+  <section class="tab-panel" id="tab-library">
+    <div class="library-tabs" id="libraryTabs">
+      <button data-library="online" class="active">在线音乐</button>
+      <button data-library="webdav">WebDAV</button>
+    </div>
+
+    <div class="library-pane" id="library-online">
+      <div class="online-page">
+        <div class="online-hero">
+          <div>
+            <span class="online-eyebrow">ONLINE MUSIC</span>
+            <h2>在线音乐</h2>
+            <p>网易云 · QQ音乐</p>
+          </div>
+          <div class="online-state">
+            <span class="dot" id="onlineDot"></span>
+            <span id="onlineState" aria-live="polite">就绪</span>
+          </div>
+        </div>
+
+        <div class="online-panel">
+          <div class="online-controls">
+            <div class="online-sources" id="onlineSources">
+              <button type="button" data-source="wy" class="active">网易云</button>
+              <button type="button" data-source="tx">QQ音乐</button>
+            </div>
+            <label class="online-quality">
+              <span>音质</span>
+              <select id="onlineQuality">
+                <option value="auto" selected>自动</option>
+                <option value="320k">320k</option>
+                <option value="flac">FLAC</option>
+              </select>
+            </label>
+          </div>
+
+          <form class="online-search" id="onlineForm">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            <input id="onlineQuery" maxlength="64" placeholder="搜索歌曲、歌手、专辑" autocomplete="off" aria-label="搜索在线音乐">
+            <button class="primary" type="submit">搜索</button>
+          </form>
+
+          <div class="online-genres" id="onlineGenres">
+            <button type="button" class="active" data-recommend="1">推荐</button>
+            <button type="button" data-q="华语流行">华语</button>
+            <button type="button" data-q="流行歌曲">流行</button>
+            <button type="button" data-q="摇滚">摇滚</button>
+            <button type="button" data-q="民谣">民谣</button>
+            <button type="button" data-q="电子音乐">电子</button>
+            <button type="button" data-q="说唱">说唱</button>
+            <button type="button" data-q="轻音乐">轻音乐</button>
+            <button type="button" data-q="影视原声">影视</button>
+            <button type="button" data-q="经典老歌">怀旧</button>
+            <button type="button" data-q="动漫">ACG</button>
+            <button type="button" data-q="古风">古风</button>
+          </div>
+
+          <div class="online-list-head">
+            <div><span id="onlineTitle">推荐</span><small id="onlineCount" aria-live="polite">选择分类开始</small></div>
+            <span class="online-note" id="onlineNote">网易云 / QQ音乐</span>
+          </div>
+
+          <div class="online-results" id="onlineResults">
+            <div class="online-empty">
+              <div class="online-empty-icon">♪</div>
+              <b>搜索歌曲开始播放</b>
+              <span>支持网易云、QQ音乐</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="library-pane hidden" id="library-webdav">
+      <div class="grid two">
+        <div class="card">
+          <div class="card-head"><span>WebDAV 音乐库</span><span class="tag" id="nasTag">未配置</span></div>
+          <label class="field"><span>WebDAV 地址</span><input id="nasUrl" placeholder="https://nas:5006/music" autocomplete="off"></label>
+          <label class="field"><span>用户名</span><input id="nasUser" placeholder="可选" autocomplete="username"></label>
+          <label class="field"><span>密码</span><input id="nasPass" type="password" placeholder="留空保持不变" autocomplete="current-password"></label>
+          <button class="wide" id="btnNasSave">保存并连接</button>
+          <p class="hint">设备直接通过 WebDAV 读取 NAS 文件；地址填到 WebDAV 根目录。支持 MP3/FLAC/OGG/M4A/AAC/WAV。</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>音乐文件</span><button class="ghost" id="btnNasUp">上一级</button></div>
+          <div class="mono small muted" id="nasPathLabel">/</div>
+          <ul class="list" id="nasList"><li class="empty">保存 WebDAV 配置后加载</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 语音 -->
+  <section class="tab-panel" id="tab-voice">
+    <div class="grid two">
+      <div class="card">
+        <div class="card-head">
+          <span>小智</span>
+          <label class="switch"><input type="checkbox" id="voiceEnabled" aria-label="语音开关"><span></span></label>
+        </div>
+        <div class="kv"><span>唤醒词</span><b id="wakeupText">你好小智</b></div>
+        <div class="kv"><span>麦克风</span><b id="micState">正常</b></div>
+        <div class="kv"><span>云端连接</span><b id="cloudState">未连接</b></div>
+        <div class="kv"><span>唤醒词模型</span><b id="kwsState">未加载</b></div>
+        <div class="kv"><span>AEC / VAD</span><b id="dspState">—</b></div>
+        
+        <div class="kv"><span>语音内存</span><b id="voiceRss">—</b></div>
+        <div class="kv"><span>连续对话</span><label class="switch"><input type="checkbox" id="voiceContinuous" aria-label="连续对话"><span></span></label></div>
+        <div class="kv" id="voiceActivationRow"><span>设备验证码</span><b class="mono" id="voiceActivation">—</b></div>
+        <label class="field">
+          <span>唤醒词</span>
+          <input id="wakeupInput" maxlength="16" placeholder="你好小智">
+        </label>
+        <div class="row voice-actions">
+          <button class="primary" id="btnVoiceStart">直接唤醒</button>
+          <button class="ghost" id="btnVoiceStop">停止</button>
+          <button class="ghost" id="btnSaveVoice">保存唤醒词</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span>对话状态</span></div>
+        <div class="voice-orb" id="voiceOrb"><span>待机</span></div>
+        <div class="kv"><span>最近识别</span><b id="voiceText">—</b></div>
+        <div class="kv"><span>声源方向</span><b id="beamDir">—</b></div>
+        <p class="hint">语音开关打开后直接说「你好小智」即可唤醒，不需要先点按钮；「直接唤醒」用于手动触发一次。第一版由服务器自动判断说话结束。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 灯光 -->
+  <section class="tab-panel" id="tab-light">
+    <div class="card">
+      <div class="card-head">
+        <span>灯光</span>
+        <label class="switch"><input type="checkbox" id="ledEnabled" aria-label="灯光开关"><span></span></label>
+      </div>
+      <div class="kv"><span>亮度</span><b id="ledBrightnessText">80%</b></div>
+      <input type="range" id="ledBrightness" class="led-range" min="0" max="100" value="80" aria-label="灯光亮度">
+      <label class="field">
+        <span>模式</span>
+        <select id="ledMode">
+          <option value="status">跟随设备状态</option>
+          <option value="solid">固定颜色</option>
+          <option value="off">关闭</option>
+        </select>
+      </label>
+      <div class="led-colors" id="ledColors">
+        <button class="led-color" data-color="red" title="红" style="--c:#f87171"></button>
+        <button class="led-color" data-color="green" title="绿" style="--c:#34d399"></button>
+        <button class="led-color" data-color="blue" title="蓝" style="--c:#38bdf8"></button>
+        <button class="led-color" data-color="cyan" title="青" style="--c:#22d3ee"></button>
+        <button class="led-color" data-color="magenta" title="紫" style="--c:#c084fc"></button>
+        <button class="led-color" data-color="yellow" title="黄" style="--c:#facc15"></button>
+        <button class="led-color" data-color="white" title="白" style="--c:#f8fafc"></button>
+      </div>
+
+      <div id="ledStatesWrap">
+        <div class="led-states-head">各状态灯光</div>
+        <div class="led-states" id="ledStates"></div>
+      </div>
+
+      <p class="hint">「跟随设备状态」使用下面的状态配置；「固定颜色」则一直保持所选颜色。亮度作用于 3 颗 RGB LED。</p>
+    </div>
+  </section>
+
+  <!-- 按键 -->
+  <section class="tab-panel hidden" id="tab-keys">
+    <div class="card">
+      <div class="card-head"><span>按键</span><span class="small muted">短按 / 长按</span></div>
+      <label class="field">
+        <span>播放/暂停键短按</span>
+        <select id="keyPlayAction">
+          <option value="auto">自动：电台停止 / 蓝牙播放暂停</option>
+          <option value="bt_toggle">蓝牙播放暂停</option>
+          <option value="radio_stop">停止电台</option>
+          <option value="mic_mute">麦克风静音</option>
+          <option value="play">本地暂停/恢复</option>
+          <option value="none">无动作</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>麦克风键短按</span>
+        <select id="keyMicAction">
+          <option value="mic_mute">麦克风静音</option>
+          <option value="play">播放/暂停</option>
+          <option value="none">无动作</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>麦克风键长按</span>
+        <select id="keyMicLong">
+          <option value="netconfig">进入配网模式</option>
+          <option value="none">无动作</option>
+        </select>
+      </label>
+      <p class="hint">播放/暂停键默认会自动判断：电台播放时停止电台，蓝牙播放时控制手机播放器，其他情况本地暂停。</p>
+    </div>
+  </section>
+
+  <!-- 服务 -->
+  <section class="tab-panel" id="tab-services">
+    <div class="grid two">
+      <div class="card">
+        <div class="card-head">
+          <span>Dropbear SSH</span>
+          <label class="switch"><input type="checkbox" id="svcDropbear" aria-label="SSH 服务"><span></span></label>
+        </div>
+        <div class="kv"><span>状态</span><b id="dropbearState">—</b></div>
+        <div class="kv"><span>端口</span><b>22</b></div>
+        <p class="hint">关闭后无法通过 SSH 登录设备；Web 控制台不受影响。当前 SSH 连接会立即断开。</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span>mDNS 广播</span>
+          <label class="switch"><input type="checkbox" id="svcMdns" aria-label="mDNS 广播"><span></span></label>
+        </div>
+        <div class="kv"><span>状态</span><b id="mdnsState">—</b></div>
+        <div class="kv"><span>地址</span><b class="mono">xiaozhi.local</b></div>
+        <p class="hint">关闭后只能用设备 IP 访问，局域网内的 xiaozhi.local 将失效。</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span>DLNA 投放</span>
+          <label class="switch"><input type="checkbox" id="svcDlna" aria-label="DLNA 投放"><span></span></label>
+        </div>
+        <div class="kv"><span>状态</span><b id="dlnaState">—</b></div>
+        <div class="kv"><span>端口</span><b id="dlnaPort">—</b></div>
+        <p class="hint">开启后手机/电脑的 DLNA 控制器可发现「小智音箱」并投放音乐。</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span>USB 声卡 UAC2 · 静音</span>
+          <label class="switch"><input type="checkbox" id="svcUac2" aria-label="UAC 静音"><span></span></label>
+        </div>
+        <div class="kv"><span>状态</span><b id="uac2State">—</b></div>
+        <div class="kv"><span>声卡</span><b class="mono" id="uac2Card">—</b></div>
+        <div class="kv"><span>Windows 音量 (UAC dB)</span><b id="uacHostVol">—</b></div>
+        <div class="kv"><span>Windows 麦克风 (UAC dB)</span><b id="uacMicVol">—</b></div>
+        <p class="hint">电脑通过 USB 使用音箱麦克风和喇叭。开关只静音电脑播放到音箱的声音，麦克风仍可用；蓝牙/电台/音乐播放时 UAC 会自动静音。</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="card-head"><span>说明</span></div>
+      <p class="hint">服务开关会保存到设备配置，重启后保持。修改 Dropbear 可能中断当前 SSH 会话，请确认仍在 Web 或串口可访问设备。</p>
+    </div>
+  </section>
+
+  <!-- 日志 -->
+  <section class="tab-panel" id="tab-system">
+    <div class="card">
+      <div class="card-head"><span>运行日志</span><div class="row"><button class="ghost" id="btnLogRefresh">刷新</button></div></div>
+      <pre class="log" id="logBox">加载中…</pre>
+    </div>
+  </section>
+
+  <!-- 关于 -->
+  <section class="tab-panel" id="tab-about">
+    <div class="about-page">
+      <div class="card about-device-card">
+        <div class="about-head">
+          <div class="about-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <rect x="5" y="2.5" width="14" height="19" rx="3"></rect>
+              <circle cx="12" cy="15" r="3.2"></circle>
+              <circle cx="12" cy="7" r="1.2" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </div>
+          <div class="about-title">
+            <h2 id="aboutName">广联达小智智能音箱 B10</h2>
+          </div>
+          <span class="tag about-version" id="aboutVersion">v0.1.5</span>
+        </div>
+        <div class="about-specs">
+          <div class="kv"><span>固件版本</span><b class="mono" id="aboutFirmware">—</b></div>
+          <div class="kv"><span>SoC 型号</span><b id="aboutSoc">—</b></div>
+          <div class="kv"><span>运行内存</span><b>128 MB</b></div>
+          <div class="kv"><span>NAND 储存</span><b>128 MB</b></div>
+          <div class="kv"><span>供电参数</span><b>5V⎓2A</b></div>
+          <div class="kv"><span>SN</span><b class="mono" id="aboutSerial">—</b></div>
+        </div>
+      </div>
+
+      <div class="card about-credit-card">
+        <div class="card-head"><span>开发者信息</span></div>
+        <div class="about-dev">
+          <img class="about-avatar" src="/image/logo.png" alt="Ice_BingQi冰奇头像">
+          <div class="about-dev-main">
+            <strong>Ice_BingQi冰奇</strong>
+            <span>开发者</span>
+          </div>
+        </div>
+        <p class="about-thanks"><span>致谢</span>感谢所有参与测试、提供反馈与建议的朋友，以及决风小啰啰提供的电台与在线音乐的数据。</p>
+      </div>
+    </div>
+  </section>
+</main>
+</div><!-- main-area -->
+</div><!-- app-shell -->
+
+<div class="toast-wrap" id="toastWrap" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<dialog id="wifiDialog" aria-labelledby="wifiDialogTitle">
+  <form method="dialog" id="wifiForm">
+    <h3 id="wifiDialogTitle">连接 WiFi</h3>
+    <p class="muted" id="wifiDialogSsid">—</p>
+    <label class="field"><span>密码</span><input id="wifiPassword" type="password" autocomplete="current-password" placeholder="输入 WiFi 密码"></label>
+    <label class="field inline"><input type="checkbox" id="wifiShowPass"> 显示密码</label>
+    <div class="row end">
+      <button value="cancel" class="ghost">取消</button>
+      <button value="ok" class="primary" id="wifiConnectBtn">连接</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <form method="dialog">
+    <h3 id="confirmTitle">确认</h3>
+    <p class="muted" id="confirmText">—</p>
+    <div class="row end">
+      <button value="cancel" class="ghost">取消</button>
+      <button value="ok" class="ghost danger" id="confirmOk">确认</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="stationDialog" aria-labelledby="stationDialogTitle">
+  <form method="dialog" id="stationForm">
+    <h3 id="stationDialogTitle">自定义电台</h3>
+    <label class="field"><span>名称</span><input id="customStationName" maxlength="63" placeholder="例如：我的电台"></label>
+    <label class="field"><span>播放地址</span><input id="customStationUrl" maxlength="255" placeholder="https://.../live.m3u8 或 AAC 地址"></label>
+    <label class="field"><span>封面 URL（可选）</span><input id="customStationCover" maxlength="255" placeholder="https://.../cover.jpg"></label>
+    <p class="hint">地址支持 HLS (.m3u8) 和 AAC 直链；封面留空会显示台名首字。</p>
+    <div class="row end">
+      <button value="cancel" class="ghost">取消</button>
+      <button value="ok" class="primary" id="customStationSave">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js?v=notagline"></script>
+</body>
+</html>
