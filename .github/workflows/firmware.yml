@@ -32,14 +32,35 @@ jobs:
       - name: Prepare Linux build host
         run: bash ci/host.sh
       - name: Restore source download cache
+        id: downloads
         uses: actions/cache/restore@v6
         with:
           path: buildroot/dl
-          key: rk3308-downloads-v1-${{ github.sha }}
-          restore-keys: rk3308-downloads-v1-
+          key: rk3308-downloads-v2-${{ hashFiles('buildroot/configs/**', 'buildroot/package/**/*.mk', 'buildroot/package/**/*.hash', 'buildroot/support/download/**', 'buildroot/Makefile') }}
+          restore-keys: |
+            rk3308-downloads-v2-${{ hashFiles('buildroot/configs/**', 'buildroot/package/**/*.mk', 'buildroot/package/**/*.hash', 'buildroot/support/download/**', 'buildroot/Makefile') }}-
+            rk3308-downloads-v2-
+            rk3308-downloads-v1-
+      - name: Inspect restored downloads
+        run: du -sh buildroot/dl
       - name: Build existing Xiaozhi board firmware
         timeout-minutes: 320
         run: bash ci/build.sh
+      # Save completed downloads even if compilation failed. Cache keys are immutable:
+      # append a content digest so a failed first build cannot freeze an incomplete cache.
+      - name: Inspect updated downloads
+        id: cache-state
+        if: ${{ !cancelled() && steps.downloads.outcome == 'success' }}
+        env:
+          CACHE_PREFIX: ${{ steps.downloads.outputs.cache-primary-key }}
+          CACHE_MATCHED_KEY: ${{ steps.downloads.outputs.cache-matched-key }}
+        run: python3 ci/cache-state.py
+      - name: Save source download cache
+        if: ${{ !cancelled() && steps.cache-state.outputs.save == 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: buildroot/dl
+          key: ${{ steps.cache-state.outputs.key }}
       - name: Validate and collect firmware
         run: python3 ci/collect.py firmware
       - name: Upload firmware
@@ -61,9 +82,3 @@ jobs:
           path: ci-artifacts/logs/
           if-no-files-found: warn
           retention-days: 7
-      - name: Save source download cache
-        if: success()
-        uses: actions/cache/save@v6
-        with:
-          path: buildroot/dl
-          key: rk3308-downloads-v1-${{ github.sha }}
