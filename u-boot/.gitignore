@@ -10,6 +10,8 @@
 *.o.*
 *.a
 *.s
+# Keep preprocessed assembly sources when importing on case-insensitive hosts.
+!*.S
 *.su
 *.mod.c
 *.i

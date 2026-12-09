@@ -29,3 +29,7 @@ python3 ci/collect.py firmware
 ```
 
 `host.sh` 需要 sudo 安装依赖；只有 GitHub 托管临时运行器才会清理预装工具。固件编译必须使用普通用户，不能使用 root。macOS 仅编辑代码，不运行 SDK 编译脚本。
+
+## Mac 导入源码的注意事项
+
+Git 的 `core.ignorecase=true` 会让 SDK 原有的 `*.s` 规则误排除大写 `.S` 汇编源码。首次云端构建因此在 U-Boot 报 `No rule to make target crt0_64.o`。仓库已补回 U-Boot/内核共 1602 个 `.S` 文件，添加保留规则，并在编译入口检查关键源文件已跟踪。`perf` 的忽略规则也改为仅忽略顶层程序，避免误排除 `Perf` 源码目录。

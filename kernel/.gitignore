@@ -38,6 +38,8 @@
 *.o.*
 *.patch
 *.s
+# Keep preprocessed assembly sources when importing on case-insensitive hosts.
+!*.S
 *.so
 *.so.dbg
 *.su
