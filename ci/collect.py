@@ -38,9 +38,39 @@ def firmware():
     source = ROOT / 'output/firmware'
     target = DEST / 'firmware'
     target.mkdir(parents=True, exist_ok=True)
+    config = ROOT / 'output/.config'
+    if not config.is_file():
+        raise RuntimeError('Missing resolved SDK configuration: output/.config')
+    misc_enabled = 'RK_MISC=y' in config.read_text().splitlines()
+    package = ROOT / 'output/update/package-file'
+    if not package.is_file():
+        raise RuntimeError('Missing update image package-file')
+    # The SDK omits disabled optional images from package-file. Anything it does
+    # declare must still exist, even when an SDK option unexpectedly says otherwise.
+    packaged = []
+    for line in package.read_text().splitlines():
+        fields = line.split('#', 1)[0].split()
+        if not fields:
+            continue
+        if len(fields) != 2:
+            raise RuntimeError(f'Invalid package-file entry: {line}')
+        name = fields[1]
+        if name in ('package-file', 'RESERVED'):
+            continue
+        if Path(name).name != name:
+            raise RuntimeError(f'Unexpected package-file image path: {name}')
+        packaged.append(name)
     required = ['update.img', 'MiniLoaderAll.bin', 'parameter.txt',
-                'uboot.img', 'trust.img', 'misc.img', 'boot.img', 'rootfs.img',
+                'uboot.img', 'trust.img', 'boot.img', 'rootfs.img',
                 'oem.img', 'userdata.img']
+    if misc_enabled:
+        required.append('misc.img')
+    required = list(dict.fromkeys(required + packaged))
+    misc_omitted = not misc_enabled and 'misc.img' not in packaged
+    if misc_omitted and (source / 'misc.img').exists():
+        # Retain and validate an optional image if the SDK generated one anyway.
+        required.append('misc.img')
+        misc_omitted = False
     for name in required:
         path = source / name
         if not path.is_file() or path.stat().st_size == 0:
@@ -49,15 +79,14 @@ def firmware():
     partitions = re.findall(r'(0x[0-9a-fA-F]+)@0x[0-9a-fA-F]+\(([^:)]+)', parameter)
     for sectors, name in partitions:
         image = source / f'{name}.img'
+        if name == 'misc' and misc_omitted:
+            continue
         if not image.is_file():
             raise RuntimeError(f'Partition image is missing: {name}')
         if image.stat().st_size > int(sectors, 16) * 512:
             raise RuntimeError(f'{image.name} exceeds partition size')
     for name in required:
         shutil.copyfile(source / name, target / name)  # Dereference SDK symlinks.
-    package = ROOT / 'output/update/package-file'
-    if not package.is_file():
-        raise RuntimeError('Missing update image package-file')
     shutil.copyfile(package, target / 'package-file')
     sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     (target / 'build-info.json').write_text(json.dumps({
@@ -65,6 +94,7 @@ def firmware():
         'board': 'rk3308:glodon_xiaozhi_speaker_defconfig',
         'architecture': 'aarch64', 'kernel': '5.10',
         'rootfs': 'squashfs', 'hardwareVerified': False,
+        'miscEnabled': misc_enabled, 'miscImageOmitted': misc_omitted,
         'purpose': 'Existing SDK board build; no Xiaoai Agent integration yet',
     }, indent=2) + '\n')
     (target / 'READ-ME-FIRST.txt').write_text(
@@ -73,6 +103,7 @@ def firmware():
         'Use RKDevTool only after checking hardware, SPI NAND and partition map.\n'
         'This AArch64 Linux 5.10 layout differs from the original ARMv7 Linux 4.4\n'
         'firmware: rootfs 40 MiB, oem 16 MiB, no recovery partition.\n'
+        'misc.img may be absent when RK_MISC is disabled; see build-info.json.\n'
         'Keep the original full flash backup before any manual flashing.\n')
     sums = []
     for path in sorted(target.iterdir()):

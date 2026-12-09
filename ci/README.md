@@ -17,7 +17,7 @@
 
 完成后在该次运行页面的 **Artifacts** 下载：
 
-- `xiaozhi-rk3308-*`：`update.img`、SPI NAND loader、各分区镜像、parameter、package-file、构建来源及 SHA-256。收集阶段检查镜像完整性及固定分区容量。RKDevTool 的升级固件入口使用 `update.img`；此工作流不连接设备、不执行刷机。
+- `xiaozhi-rk3308-*`：`update.img`、SPI NAND loader、各分区镜像、parameter、package-file、构建来源及 SHA-256。收集阶段检查镜像完整性、`package-file` 声明的文件及固定分区容量。关闭 `RK_MISC` 且打包清单未引用时允许省略 `misc.img`（该板关闭 recovery，默认属于此情况）；`build-info.json` 记录是否省略。RKDevTool 的升级固件入口使用 `update.img`；此工作流不连接设备、不执行刷机。
 - `xiaozhi-build-logs-*`：完整入口日志和 SDK 的 `.log` 诊断文件，失败也上传。排除 `.env`、完整配置及中间产物；常见密码、令牌配置行会脱敏。固件保存 14 天，日志保存 7 天。
 
 本阶段只验证**现有 SDK 小智配置能否构建**，尚未移植 xiaoai-device/audio，也不代表已经通过实机测试。这份配置为 AArch64、Linux 5.10、SquashFS、RTL8723DS、SPI NAND；与已备份的 ARMv7/Linux 4.4 原厂固件不同。其分区为 rootfs 40 MiB、oem 16 MiB、无 recovery。手动刷写前必须确认硬件和布局，并保留原始完整备份。
