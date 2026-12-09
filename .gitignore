@@ -25,6 +25,5 @@
 # ===== 可选: 无浏览器需求(去掉注释则排除) =====
 /external/chromium/
 
-# ===== 大工具(>100MB, 推GitHub需LFS; 推内网无所谓) =====
-/tools/linux/PinDebug/pin_debug_tool_v1.11_for_linux.tar
+# 大工具通过 .gitattributes 使用 Git LFS 跟踪。
 /rockdev
