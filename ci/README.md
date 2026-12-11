@@ -48,6 +48,16 @@ Actions 中手动运行 **Package RK3308 diagnostic loaders**，或推送该工�
 
 三个 DDR V2.07 频率候选均失败后，诊断包改为两个候选：`01-original-ddr130-usb127.bin` 优先，失败后完全断电再试 `02-original-ddr130-usb139.bin`。二者均使用 DDR V1.30、589 MHz、UART2_M1，FlashBoot 保留 SDK SPI Flash V1.32，仅 USB 下载程序不同。DDR V1.30 官方二进制全部 10,210 字节与原厂备份偏移 34,816 字节处完全一致；USB V1.27 是同年代官方版本，不能声称它来自本机备份。来源提交及 SHA-256 固定在 `ci/loader-inputs/provenance.json`，打包前强制校验。
 
-这两个文件只用在高级功能的“下载 Boot”，成功后先读 Flash 信息，不执行任何写操作。生成了文件和确认其格式不等于实机验证通过。原先失败的 DDR V2.07 三频候选不再重复测试。GitHub Action 继续提供此包，也支持以 `--merger` 指定本机可运行的 SDK 打包器，以便不等待云端直接打包。正常固件默认 Loader 不变。
+这两个文件只用在高级功能的“下载 Boot”，成功后先读 Flash 信息，不执行任何写操作。生成了文件和确认其格式不等于实机验证通过。原先失败的 DDR V2.07 三频候选不再重复测试。GitHub Action 继续提供此包，也支持以 `--merger` 指定本机可运行的 SDK 打包器，以便不等待云端直接打包。诊断阶段曾保持正常固件默认 Loader 不变；通过设备验证后，已按下节说明切换小智板专用配置。
 
 本地打包方式：Linux 可直接运行打包脚本。Mac 如需复现，可在临时目录编译 SDK 的 `u-boot/tools/rockchip/boot_merger.c` 与同目录头文件（额外提供空的 `version.h`，编译参数 `-Dulong='unsigned long'`），再用 `python3 ci/package-diagnostic-loaders.py --merger /绝对路径/boot_merger --output /绝对路径/输出目录`。临时编译不修改上游 C 源码。交付前已独立解析 BOOT/RK3308 头、反解 471/472 的 RC4 载荷并逐字节比较输入，同时验证整包 CRC32；这些检查不等于硬件兼容性验证。
+
+## 本机验证后的默认配置
+
+小智板专用 `RK3308MINIALL_GLODON_DDR130.ini` 使用原厂逐字节匹配的 DDR V1.30（589 MHz UART2_M1）、USB V1.27 和 SDK SPI FlashBoot V1.32；通用 RK3308 INI 不修改。DDR V2.07 的三个频率候选均在本机下载 Boot 失败，V1.30 两个 USB 版本候选均成功，且已识别三星 Flash（0x35e00 个逻辑扇区）。本地 V1.30 整包已完成写入、Linux 5.10.198 aarch64 启动和 ADB 连接验证。
+
+USB 统一由 SDK `usbdevice` 管理：profile 配置 `adb uac2`，移除启动后另行添加 UAC2/重新绑定 UDC 的 `S98uac2`。用户已通过 `/tmp/.usb_config` 配置和 SDK restart 验证 ADB 与 `UAC2Gadget` 同时枚举。该临时文件断电后消失，正式包通过 profile 保持双功能；修改后的正式包仍需验证冷启动。音频实际播放与麦克风采集尚待验证。
+
+Windows 上，双功能设备父节点应使用 Microsoft USB Composite Device（usbccgp），音频子接口使用 usbaudio2，ADB 子接口再绑定 ADB 驱动；不要将整个复合设备绑定为 WinUSB。ADB 37 的新后端曾在 BOS 描述符读取失败，可在 PowerShell 用 `$env:ADB_USB_LEGACY="1"` 后重启 adb server。
+
+连接后可运行 `cat /proc/asound/cards` 确认 `UAC2Gadget`，再执行 `aplay -D default /oem/prompt/system_poweron.wav` 验证机身扬声器。只读 SquashFS 根目录的 100% 使用率正常；未联网校时的日志可能显示 1970 年，不能当作真实事件日期。

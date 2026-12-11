@@ -94,6 +94,8 @@ def firmware():
         'board': 'rk3308:glodon_xiaozhi_speaker_defconfig',
         'architecture': 'aarch64', 'kernel': '5.10',
         'rootfs': 'squashfs', 'hardwareVerified': False,
+        'loader': {'ddr': '1.30', 'ddrMHz': 589, 'usbplug': '1.27', 'spiflash': '1.32'},
+        'usbFunctions': ['adb', 'uac2'], 'usbOwner': 'SDK usbdevice',
         'miscEnabled': misc_enabled, 'miscImageOmitted': misc_omitted,
         'purpose': 'Existing SDK board build; no Xiaoai Agent integration yet',
     }, indent=2) + '\n')

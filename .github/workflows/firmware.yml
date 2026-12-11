@@ -10,6 +10,11 @@ on:
       - ci/build.sh
       - ci/collect.py
       - ci/cache-state.py
+      - ci/loader-inputs/**
+      - rkbin/RKBOOT/RK3308MINIALL_GLODON_DDR130.ini
+      - device/rockchip/.chips/rk3308/glodon_xiaozhi_speaker_defconfig
+      - buildroot/board/rockchip/rk3308/fs-overlay/etc/profile.d/usbdevice.sh
+      - buildroot/board/rockchip/rk3308/fs-overlay/etc/init.d/S98uac2
 
 permissions:
   contents: read
