@@ -6,7 +6,10 @@ on:
     branches: [master]
     paths:
       - .github/workflows/firmware.yml
-      - ci/**
+      - ci/host.sh
+      - ci/build.sh
+      - ci/collect.py
+      - ci/cache-state.py
 
 permissions:
   contents: read

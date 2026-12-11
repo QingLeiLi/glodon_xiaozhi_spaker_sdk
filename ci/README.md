@@ -22,7 +22,7 @@
 
 本阶段只验证**现有 SDK 小智配置能否构建**，尚未移植 xiaoai-device/audio，也不代表已经通过实机测试。这份配置为 AArch64、Linux 5.10、SquashFS、RTL8723DS、SPI NAND；与已备份的 ARMv7/Linux 4.4 原厂固件不同。其分区为 rootfs 40 MiB、oem 16 MiB、无 recovery。手动刷写前必须确认硬件和布局，并保留原始完整备份。
 
-失败时先看失败步骤及日志末尾；依赖安装失败查 host 步骤，源码下载失败查 Buildroot 日志，分区超限查具体镜像大小。更改 `ci/` 或工作流会自动重试构建；仅网络暂时故障可在 Actions 选择 **Re-run failed jobs**。
+失败时先看失败步骤及日志末尾；依赖安装失败查 host 步骤，源码下载失败查 Buildroot 日志，分区超限查具体镜像大小。更改固件构建脚本（`host.sh`、`build.sh`、`collect.py`、`cache-state.py`）或固件工作流会自动重试构建；仅网络暂时故障可在 Actions 选择 **Re-run failed jobs**。
 
 如在自己的 Linux x86_64 主机复现，从 SDK 根目录执行：
 
@@ -37,3 +37,13 @@ python3 ci/collect.py firmware
 ## Mac 导入源码的注意事项
 
 Git 的 `core.ignorecase=true` 会让 SDK 原有的 `*.s` 规则误排除大写 `.S` 汇编源码。首次云端构建因此在 U-Boot 报 `No rule to make target crt0_64.o`。仓库已补回 U-Boot/内核共 1602 个 `.S` 文件，添加保留规则，并在编译入口检查关键源文件已跟踪。`perf` 的忽略规则也改为仅忽略顶层程序，避免误排除 `Perf` 源码目录。
+
+## Maskrom 下载 Boot 失败时的独立诊断包
+
+Actions 中手动运行 **Package RK3308 diagnostic loaders**，或推送该工作流/打包脚本的修改，即可生成 `rk3308-diagnostic-loaders-*`。只检出必要目录、打包已有二进制，不编译内核和根文件系统，也不修改正常固件的 Loader 配置。
+
+候选 Loader 使用 SDK 自带 DDR V2.07，频率分别为 393、451、589 MHz；USB 程序 V1.39、SPI Flash Loader V1.32、UART2_M1 和其余打包设置保持原样。589 MHz 是本次失败固件的基线，较低频率仅用于对比，不保证更兼容。原厂备份中可见 DDR V1.30 字符串，版本号本身不足以认定失效原因，也不能把整盘备份作为 Boot 文件。
+
+解压后先试 393，再试 451；每次尝试前断开全部电源（包括 USB）。RKDevTool **高级功能 → Boot 选择候选 `.bin` → 下载 Boot**。仅进行这个临时内存下载操作；不要选择写 Loader、擦除 Flash、下载镜像或升级固件。成功后只读取 Flash 信息，记录芯片、容量和版本，先停止，不恢复整盘。保留每次失败的 471/472 日志。
+
+若两个低频候选都失败，不继续轮换频率：需进一步采集 UART DDR 启动日志及 USB 设备状态/传输诊断，判断 DDR 初始化、供电、通信或其他兼容性问题。此诊断包不代表已验证的恢复方案。

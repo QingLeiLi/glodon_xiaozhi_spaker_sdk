@@ -1,0 +1,34 @@
+name: Package RK3308 diagnostic loaders
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/loader-diagnostics.yml
+      - ci/package-diagnostic-loaders.py
+
+permissions:
+  contents: read
+
+jobs:
+  loaders:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ci
+            rkbin/RKBOOT
+            rkbin/bin/rk33
+            rkbin/tools/boot_merger
+      - name: Package diagnostic loaders from existing SDK binaries
+        run: python3 ci/package-diagnostic-loaders.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rk3308-diagnostic-loaders-${{ github.run_number }}
+          path: ci-artifacts/diagnostic-loaders/
+          if-no-files-found: error
+          retention-days: 14
