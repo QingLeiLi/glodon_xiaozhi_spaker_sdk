@@ -42,8 +42,12 @@ Git 的 `core.ignorecase=true` 会让 SDK 原有的 `*.s` 规则误排除大写 
 
 Actions 中手动运行 **Package RK3308 diagnostic loaders**，或推送该工作流/打包脚本的修改，即可生成 `rk3308-diagnostic-loaders-*`。只检出必要目录、打包已有二进制，不编译内核和根文件系统，也不修改正常固件的 Loader 配置。
 
-候选 Loader 使用 SDK 自带 DDR V2.07，频率分别为 393、451、589 MHz；USB 程序 V1.39、SPI Flash Loader V1.32、UART2_M1 和其余打包设置保持原样。589 MHz 是本次失败固件的基线，较低频率仅用于对比，不保证更兼容。原厂备份中可见 DDR V1.30 字符串，版本号本身不足以认定失效原因，也不能把整盘备份作为 Boot 文件。
+最初的 DDR V2.07 三频候选已在本机测试失败，不再重复生成；当前包使用下面的原厂匹配 DDR 路线。所有文件仅用于高级功能的“下载 Boot”，不执行 Flash 写入。
 
-解压后先试 393，再试 451；每次尝试前断开全部电源（包括 USB）。RKDevTool **高级功能 → Boot 选择候选 `.bin` → 下载 Boot**。仅进行这个临时内存下载操作；不要选择写 Loader、擦除 Flash、下载镜像或升级固件。成功后只读取 Flash 信息，记录芯片、容量和版本，先停止，不恢复整盘。保留每次失败的 471/472 日志。
+### 原厂匹配 DDR 的第二阶段诊断
 
-若两个低频候选都失败，不继续轮换频率：需进一步采集 UART DDR 启动日志及 USB 设备状态/传输诊断，判断 DDR 初始化、供电、通信或其他兼容性问题。此诊断包不代表已验证的恢复方案。
+三个 DDR V2.07 频率候选均失败后，诊断包改为两个候选：`01-original-ddr130-usb127.bin` 优先，失败后完全断电再试 `02-original-ddr130-usb139.bin`。二者均使用 DDR V1.30、589 MHz、UART2_M1，FlashBoot 保留 SDK SPI Flash V1.32，仅 USB 下载程序不同。DDR V1.30 官方二进制全部 10,210 字节与原厂备份偏移 34,816 字节处完全一致；USB V1.27 是同年代官方版本，不能声称它来自本机备份。来源提交及 SHA-256 固定在 `ci/loader-inputs/provenance.json`，打包前强制校验。
+
+这两个文件只用在高级功能的“下载 Boot”，成功后先读 Flash 信息，不执行任何写操作。生成了文件和确认其格式不等于实机验证通过。原先失败的 DDR V2.07 三频候选不再重复测试。GitHub Action 继续提供此包，也支持以 `--merger` 指定本机可运行的 SDK 打包器，以便不等待云端直接打包。正常固件默认 Loader 不变。
+
+本地打包方式：Linux 可直接运行打包脚本。Mac 如需复现，可在临时目录编译 SDK 的 `u-boot/tools/rockchip/boot_merger.c` 与同目录头文件（额外提供空的 `version.h`，编译参数 `-Dulong='unsigned long'`），再用 `python3 ci/package-diagnostic-loaders.py --merger /绝对路径/boot_merger --output /绝对路径/输出目录`。临时编译不修改上游 C 源码。交付前已独立解析 BOOT/RK3308 头、反解 471/472 的 RC4 载荷并逐字节比较输入，同时验证整包 CRC32；这些检查不等于硬件兼容性验证。

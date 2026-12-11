@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/rockchip-linux/rkbin",
+  "commit": "11fd61f774935ed6871cea6c986fa9321f62896b",
+  "license": "See rkbin/LICENSE in this SDK and the upstream repository.",
+  "files": {
+    "rk3308_ddr_589MHz_uart2_m1_v1.30.bin": {
+      "upstreamPath": "bin/rk33/rk3308_ddr_589MHz_uart2_m1_v1.30.bin",
+      "sha256": "6a7e4b63bed0c131a760b4e63ad0e8ecc44f9a6315d0b761ff611af45b061250",
+      "originalBackupMatch": {"offset": 34816, "length": 10210, "exactMatch": true}
+    },
+    "rk3308_usbplug_v1.27.bin": {
+      "upstreamPath": "bin/rk33/rk3308_usbplug_v1.27.bin",
+      "sha256": "ae4f7b2c3d5bbcc66b76d49796bf26676533a5f3f06f45b028194127f0aa45a5",
+      "originalBackupMatch": null
+    }
+  }
+}
