@@ -1,17 +1,20 @@
 # 广联达小智 RK3308 官方 BSP 系统
 
-`master` 分支独立维护系统配方；旧系统分支 legacy-sdk 保留恢复参考。官方 RKR8 组件固定提交，内核 5.10.209，DDR1.30/USBplug1.27 采用已验证兼容输入。固件交给 GitHub Actions 构建。
+master 直接包含已下载的 Rockchip RKR8 SDK 完整源码（47 个组件），内核 5.10.209；legacy-sdk 保留旧系统。官方来源提交和 Git tree 记录在 projects/rk3308-firmware/baseline.lock.json，导入记录在 .xiaoai-baseline.json。板级适配与共用 Device 服务单独维护，完整固件由 GitHub Actions 构建。
 
 ```sh
-sh build.sh firmware --check
-# 使用已有 xiaoai 的私有配置，不把配置写入 Git：
-sh build.sh firmware --provision --settings /Users/lql/Downloads/xiaoai/settings.env
+# 克隆时获取 LFS 文件：
+git lfs install
+git clone --branch master https://github.com/QingLeiLi/glodon_xiaozhi_spaker_sdk.git
+cd glodon_xiaozhi_spaker_sdk
+sh projects/rk3308-firmware/build.sh --check
+sh projects/rk3308-firmware/build.sh --provision --settings /path/to/xiaoai/settings.env
 ```
 
-详细构建、来源校验、SDK 下载、刷机和部署见 [固件 README](projects/rk3308-firmware/README.md)，验收范围见 [STATUS](projects/rk3308-firmware/STATUS.md)。
+Actions 手动运行 firmware.yml，选择 master；直接 checkout（含 LFS）编译，无需额外 SDK 下载地址或原包 Release。根目录 build.sh 保留官方 SDK 入口，产品辅助命令统一使用上面的子项目脚本。详细流程见 [固件 README](projects/rk3308-firmware/README.md)，实测范围见 [STATUS](projects/rk3308-firmware/STATUS.md)。
 
-GitHub Actions 使用已有 `.github/workflows/firmware.yml` 入口，运行时选择 **master** 分支。SDK 原包分卷可从现有 `xiaoai/target/rk3308-sdk-parts/` 上传到本 SDK 仓库的 `sdk-rk3308-rkr8` Release；也可使用 RK3308_SDK_URLS secret。
+完整 SDK 含大小写敏感的源码文件，编译和完整检出使用 Linux 大小写敏感文件系统。本机 macOS 上的冲突路径记录在 .xiaoai-baseline.json 并仅在本地 index 设置 skip-worktree；Git 提交与 Linux checkout 保留所有文件，不能使用 macOS 工作区重新批量 git add 官方源码。
 
-Device 与小爱共用同一套 Rust 控制代码，来源和每个文件校验值在 [device-source.lock.json](device-source.lock.json)。后续在 xiaoai 仓库提交 Device 修改后，运行 `python3 scripts/sync-sdk-device.py /path/to/this/worktree` 更新快照，再审查并提交。本分支只携带 Device 源码和构建依赖；MCP 网关、MA Sendspin、Agent 继续由 xiaoai 项目维护。
+Device 与小爱复用 Rust 源码，来源和文件校验值见 device-source.lock.json；在 xiaoai 提交修改后用 scripts/sync-sdk-device.py 更新快照。MCP 网关、MA Sendspin 和 Agent 继续在 xiaoai 项目维护。凭据仅在本地配置包和 userdata 中，不写入 Git 或公开固件。
 
-源码许可证见 NOTICE.md、LICENSES/ 及各上游许可证；这些资料不被复制进刷机产物。
+保留官方各组件许可证，以及共用 Device 的 NOTICE.md、LICENSES/；产品层不将自己的许可证目录复制为运行时产物。

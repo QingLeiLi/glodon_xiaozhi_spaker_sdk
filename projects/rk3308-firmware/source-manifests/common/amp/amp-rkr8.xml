@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project name="rtos/rt-thread/bsp/rockchip-pisces" path="rtos/bsp/rockchip/pisces" revision="refs/tags/linux-5.10-gen-rkr8"/>
+  <project name="rtos/components/audio" path="rtos/third_party/audio/audio_server/source" revision="refs/tags/linux-5.10-gen-rkr8"/>
+  <project name="rtos/rt-thread/Rockchip-docs" path="rtos/Rockchip-docs" revision="refs/tags/linux-5.10-gen-rkr8"/>
+  <project name="rtos/rt-thread/rt-thread" path="rtos/" revision="refs/tags/linux-5.10-gen-rkr8" />
+  <project name="rtos/rt-thread/rtthread-apps" path="rtos/applications/rtthread-apps" revision="refs/tags/linux-5.10-gen-rkr8"/>
+  <project name="rtos/rt-thread/wearable" path="rtos/applications/wearable" revision="refs/tags/linux-5.10-gen-rkr8"/>
+  <project name="rk/prebuilts/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux" path="prebuilts/gcc/linux-x86/arm/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux" revision="refs/tags/linux-5.10-gen-rkr8"/>
+</manifest>

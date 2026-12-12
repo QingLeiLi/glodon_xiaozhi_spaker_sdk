@@ -27,6 +27,20 @@ def main():
         for field in ['commit', 'tree']:
             if not re.fullmatch('[0-9a-f]{40}', component[field]):
                 raise ValueError('Unpinned component: ' + component['path'])
+    receipt = json.loads((ROOT / '.xiaoai-baseline.json').read_text())
+    if receipt['archiveSha256'] != lock['archiveSha256'] or set(receipt['components']) != {p['path'] for p in lock['projects']}:
+        raise ValueError('Checked-in source does not match the pinned SDK')
+    for item in lock['manifestFiles']:
+        if hashlib.sha256((PROJECT / 'source-manifests' / item['path']).read_bytes()).hexdigest() != item['sha256']:
+            raise ValueError('Selected source manifest differs: ' + item['path'])
+    for item in lock['projects']:
+        if not (ROOT / item['path']).is_dir():
+            raise ValueError('Missing official source component: ' + item['path'])
+    for item in receipt['largeFiles']:
+        file = ROOT / item['path']
+        expected = next(line.split()[1] for line in item['pointer'].splitlines() if line.startswith('size '))
+        if not file.is_file() or file.stat().st_size != int(expected):
+            raise ValueError('Missing LFS content; run git lfs pull: ' + item['path'])
     provenance = json.loads((PROJECT / 'board/provenance.json').read_text())
     for item in provenance['loaderSource']['files']:
         if hashlib.sha256((PROJECT / 'loader' / item['name']).read_bytes()).hexdigest() != item['sha256']:

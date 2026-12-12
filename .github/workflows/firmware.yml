@@ -2,16 +2,6 @@ name: Build RK3308 official BSP firmware
 
 on:
   workflow_dispatch:
-    inputs:
-      sdk_release:
-        description: 'SDK source release tag in this repository (used when no URL is supplied)'
-        required: false
-        type: string
-        default: sdk-rk3308-rkr8
-      sdk_url:
-        description: 'Optional public HTTPS archive URL; private or multipart URLs belong in RK3308_SDK_URLS secret'
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -26,34 +16,18 @@ jobs:
     timeout-minutes: 360
     env:
       TZ: Asia/Shanghai
-      RK_SDK_DIR: ${{ github.workspace }}/target/rk3308-sdk
-      BR2_DL_DIR: ${{ github.workspace }}/target/rk3308-sdk/buildroot/dl
+      RK_SDK_DIR: ${{ github.workspace }}
+      BR2_DL_DIR: ${{ github.workspace }}/buildroot/dl
     steps:
-      - name: Checkout product recipes
+      - name: Checkout complete official SDK and product layer
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          lfs: true
       - name: Validate pins and prepare host
         run: |
-          sh build.sh firmware --check
+          sh projects/rk3308-firmware/build.sh --check
           bash projects/rk3308-firmware/tools/host-linux.sh
-      - name: Download verified official SDK
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SDK_RELEASE_TAG: ${{ inputs.sdk_release }}
-          SDK_DOWNLOAD_URLS: ${{ inputs.sdk_url || secrets.RK3308_SDK_URLS }}
-        run: python3 projects/rk3308-firmware/tools/download-sdk.py
-      - name: Import reference archive
-        run: |
-          python3 projects/rk3308-firmware/tools/import-sdk.py target/rk3308-sdk.repo.tar.gz target/rk3308-sdk-repo --sha256 46f5ef1a682c1f27a676f0167e57f5e003ced4993d20405881d873a9ecdcdf04
-          rm target/rk3308-sdk.repo.tar.gz
-      - name: Export pinned official source trees
-        run: |
-          python3 projects/rk3308-firmware/tools/materialize.py target/rk3308-sdk-repo "$RK_SDK_DIR"
-          # The export is immutable and its commits/trees are recorded in the lock.
-          # This is ephemeral runner scratch; retain the local original archive.
-          rm -rf target/rk3308-sdk-repo
-          df -h .
       - name: Install Rust ARM64 target
         run: |
           rustup toolchain install 1.96.0 --profile minimal
@@ -72,13 +46,13 @@ jobs:
         id: downloads
         uses: actions/cache/restore@v4
         with:
-          path: target/rk3308-sdk/buildroot/dl
+          path: buildroot/dl
           key: rk3308-downloads-v2-${{ hashFiles('projects/rk3308-firmware/baseline.lock.json', 'projects/rk3308-firmware/board/*defconfig') }}
           restore-keys: |
             rk3308-downloads-v2-${{ hashFiles('projects/rk3308-firmware/baseline.lock.json', 'projects/rk3308-firmware/board/*defconfig') }}-
       - name: Build official firmware
         timeout-minutes: 300
-        run: sh build.sh firmware --build
+        run: sh projects/rk3308-firmware/build.sh --build
       - name: Inspect updated source downloads
         if: ${{ !cancelled() && steps.downloads.outcome == 'success' }}
         id: cache-state
@@ -90,7 +64,7 @@ jobs:
         if: ${{ !cancelled() && steps.cache-state.outputs.save == 'true' }}
         uses: actions/cache/save@v4
         with:
-          path: target/rk3308-sdk/buildroot/dl
+          path: buildroot/dl
           key: ${{ steps.cache-state.outputs.key }}
       - name: Upload RKDevTool images
         uses: actions/upload-artifact@v4

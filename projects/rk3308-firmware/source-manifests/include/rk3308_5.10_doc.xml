@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+
+<project name="linux/bsp/docs" path="docs" revision="release" clone-depth="1"/>
+<project name="linux/bsp/docs" path="docs/cn" revision="cn" clone-depth="1">
+    <linkfile dest="docs/cn/RK3308/Rockchip_Developer_Guide_Linux_Software_CN.pdf" src="Rockchip_Developer_Guide_Linux_Software_CN.pdf"/>
+</project>
+<project name="linux/bsp/docs" path="docs/en" revision="en" clone-depth="1">
+    <linkfile dest="docs/en/RK3308/Rockchip_Developer_Guide_Linux_Software_EN.pdf" src="Rockchip_Developer_Guide_Linux_Software_EN.pdf"/>
+</project>
+<project name="linux/bsp/internal_doc" path="docs/cn/RK3308" revision="rk3308-cn"/>
+<project name="linux/bsp/internal_doc" path="docs/en/RK3308" revision="rk3308-en"/>
+
+</manifest>

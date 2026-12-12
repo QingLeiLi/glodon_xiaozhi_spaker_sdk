@@ -8,11 +8,9 @@ SDK 仓库 `master` 工作目录：
 
 ```sh
 # 轻量检查，不编译 SDK：
-sh build.sh firmware --check
+sh projects/rk3308-firmware/build.sh --check
 # 根据 settings.env 生成私有设备/Wi-Fi 配置包：
-sh build.sh firmware --provision
-# 首次为 Actions 准备 SDK 来源分卷，不会发布文件：
-sh build.sh firmware --sdk-parts /Users/lql/Downloads/audio/rk3308_linux5.10_rkr8_sdk.repo.tar.gz
+sh projects/rk3308-firmware/build.sh --provision
 ```
 
 GitHub Actions 使用现有 `firmware.yml` 工作流入口，手动运行时选择 **master** 分支。产物 `rk3308-official-xiaoai-<编号>` 包含 RKDevTool 使用的 update.img 和分区镜像；日志是单独的 artifact。源码与配置说明见下文，当前进度见 [适配状态](STATUS.md)。
@@ -55,35 +53,20 @@ USB 的 ADB+UAC2 由官方 usbdevice 统一管理，禁止第二个脚本抢占 
 
 板级参考和闭源兼容输入见 [board/provenance.json](board/provenance.json)。DDR1.30 与原始 Flash 备份一致，USBplug1.27 已经用户验证 RAM 下载；这两份文件也已与新参考包保留的官方 rkbin 历史 Git 对象逐字节比对。不得自动改回新包默认的 DDR2.08。
 
-来源基准保留在本机独立目录 `/Users/lql/Downloads/audio/rk3308-official-rkr8/`，原有个人 SDK 与已验证固件保留作恢复参考。本项目只提交小型配方、来源锁和板级层，不把整个 SDK 历史放进产品仓库。
+来源基准保留在本机独立目录 `/Users/lql/Downloads/audio/rk3308-official-rkr8/`，原有个人 SDK 与已验证固件保留作恢复参考。SDK master 已直接纳入该原包所选 47 个组件的完整文件树，保留模式、符号链接和大小写；不引入 .repo 的历史数据库。超过 GitHub 文件上限的 PinDebug 工具通过 Git LFS 存储。
 
-## 首次让 GitHub Actions 获取 SDK
+## GitHub Actions 构建来源
 
-Actions 必须能取得原包。支持两种方式。
+直接 checkout 本仓库 master（含 Git LFS），编译仓库内固定的官方源码；不再下载 SDK 原包，也不需要 Release 分卷或 RK3308_SDK_URLS。源代码导入记录见根目录 .xiaoai-baseline.json，原始组件提交见 baseline.lock.json。offline import-sdk.py、baseline.py、materialize.py 仅用于重新审查原归档，不参与正常构建。
 
-### 方式一：同一仓库的 Release 分卷
+工作流只缓存 Buildroot 下载目录 buildroot/dl，不缓存完整 SDK 和构建输出。根目录 build.sh 是官方 SDK 入口；产品层辅助命令在 projects/rk3308-firmware/build.sh。在 xiaoai 仓库仍可使用 sh build.sh firmware 转发这些命令。
 
-本地先执行上面的 `--sdk-parts`。准备好的文件位于 `target/rk3308-sdk-parts/`；检查仓库可见性与来源分发要求后，由你向 **glodon_xiaozhi_spaker_sdk 仓库**执行发布：
-
-```sh
-gh release create sdk-rk3308-rkr8 /Users/lql/Downloads/xiaoai/target/rk3308-sdk-parts/rk3308-sdk.part-* \
-  --repo QingLeiLi/glodon_xiaozhi_spaker_sdk \
-  --title 'RK3308 reference SDK RKR8' \
-  --notes 'Pinned reference SDK archive; see projects/rk3308-firmware/baseline.lock.json'
-```
-
-已准备好的分卷在 xiaoai 的 target/rk3308-sdk-parts；若在 SDK 目录重新生成则使用 SDK 自己的 target 路径。这一步会向 SDK 仓库上传 SDK；脚本没有代为发布。随后 Actions 默认从同仓库的 `sdk-rk3308-rkr8` Release 下载并重新校验合并后的归档。也可在 GitHub Releases 页面创建 sdk-rk3308-rkr8 标签并上传分卷。私有仓库使用工作流自身的只读 GITHUB_TOKEN，无需把个人 PAT 写进代码。
-
-### 方式二：可下载的 HTTPS 地址
-
-仓库 Actions secret `RK3308_SDK_URLS` 可填单个完整归档的 HTTPS 直链，或按顺序每行填写一个分卷地址。仅公开地址可填写手动运行参数 `sdk_url`；带签名/鉴权的地址放 secret。下载器不回显私有 URL，最终归档必须匹配锁定 SHA256。
-
-SDK 源码原包约 9 GiB。工作流仅缓存 Buildroot 下载目录，按实际内容变化保存快照，失败也可保留已完成下载；不缓存整个 SDK、输出目录或私有配置。
+源码中存在仅大小写不同的文件，完整检出及编译需要 Linux 大小写敏感文件系统；macOS 本地跳过冲突文件的工作区写入，Git tree 中仍完整保留，不能在 macOS 直接重新添加整个官方源码目录。
 
 ## 构建、审查与发布门槛
 
 1. 检查来源锁、兼容 Loader 哈希、分区边界和脚本语法。
-2. 校验原包后安全解包，按锁导出原始组件，释放 runner 中间下载/仓库占用。
+2. checkout 仓库内完整 SDK（含 LFS），核对导入记录与锁定基准。
 3. 用固定 Rust/Zig 路线交叉编译共用 Device，检查 ARM64 静态 ELF。
 4. 应用独立板级 DTS、精简配置和系统 overlay；修正原包中已过时的顶层 envsetup 链接。
 5. 调用官方 `./build.sh rk3308:xiaoai_defconfig` 与 `./build.sh all`。
@@ -108,7 +91,7 @@ RK3308_WIFI_PASSWORD=你的WiFi密码
 令牌留空复用 XIAOAI_DEVICE_TOKEN，也可填独立令牌；不会进入 Git 或云构建。Wi-Fi 参数留空时只生成 Device 配置，保留设备已有网络配置。
 
 ```sh
-sh build.sh firmware --provision
+sh projects/rk3308-firmware/build.sh --provision
 adb shell mkdir -p /userdata/xiaoai
 adb push dist/rk3308-provision/. /userdata/xiaoai/
 adb shell sh /userdata/xiaoai/apply.sh
