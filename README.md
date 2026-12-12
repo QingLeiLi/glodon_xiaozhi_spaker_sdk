@@ -13,7 +13,19 @@ sh projects/rk3308-firmware/build.sh --provision --settings /path/to/xiaoai/sett
 
 Actions 手动运行 firmware.yml，选择 master；直接 checkout（含 LFS）编译，无需额外 SDK 下载地址或原包 Release。根目录 build.sh 保留官方 SDK 入口，产品辅助命令统一使用上面的子项目脚本。详细流程见 [固件 README](projects/rk3308-firmware/README.md)，实测范围见 [STATUS](projects/rk3308-firmware/STATUS.md)。
 
-完整 SDK 含大小写敏感的源码文件，编译和完整检出使用 Linux 大小写敏感文件系统。本机 macOS 上的冲突路径记录在 .xiaoai-baseline.json 并仅在本地 index 设置 skip-worktree；Git 提交与 Linux checkout 保留所有文件，不能使用 macOS 工作区重新批量 git add 官方源码。
+完整 SDK 含大小写敏感的源码文件，Linux Actions 正常检出。本机 macOS 使用大小写敏感 APFS 磁盘映像 glodon_xiaozhi_spaker_sdk.sparseimage，挂载到 /Users/lql/Downloads/audio/glodon_xiaozhi_spaker_sdk；全部源码已完整检出，不再设置 skip-worktree，也没有第二个工作目录。
+
+```sh
+# 在 xiaoai 仓库中挂载（重启后进入 SDK 前执行）：
+sh scripts/mount-sdk.sh
+cd /Users/lql/Downloads/audio/glodon_xiaozhi_spaker_sdk
+git switch master
+# 查看旧系统时：
+git switch legacy-sdk
+git switch master
+```
+
+xiaoai 的 sh build.sh firmware 入口在需要时自动挂载。磁盘映像上限 48 GiB，按实际数据占用空间；Git 历史、所有分支、LFS 和本地私有部署配置均在其中，旧系统只保留为 legacy-sdk 分支。
 
 Device 与小爱复用 Rust 源码，来源和文件校验值见 device-source.lock.json；在 xiaoai 提交修改后用 scripts/sync-sdk-device.py 更新快照。MCP 网关、MA Sendspin 和 Agent 继续在 xiaoai 项目维护。凭据仅在本地配置包和 userdata 中，不写入 Git 或公开固件。
 

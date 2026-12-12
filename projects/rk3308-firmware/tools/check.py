@@ -36,6 +36,13 @@ def main():
     for item in lock['projects']:
         if not (ROOT / item['path']).is_dir():
             raise ValueError('Missing official source component: ' + item['path'])
+    for group in receipt['macOSCaseCollisions']:
+        try:
+            identities = {(file.stat().st_dev, file.stat().st_ino) for name in group for file in [ROOT / name]}
+        except FileNotFoundError as error:
+            raise ValueError('Incomplete SDK checkout; use a case-sensitive filesystem') from error
+        if len(identities) != len(group):
+            raise ValueError('SDK filenames collided; use a case-sensitive filesystem')
     for item in receipt['largeFiles']:
         file = ROOT / item['path']
         expected = next(line.split()[1] for line in item['pointer'].splitlines() if line.startswith('size '))

@@ -63,7 +63,7 @@ USB 的 ADB+UAC2 由官方 usbdevice 统一管理，禁止第二个脚本抢占 
 
 官方 RTOS 部分提交含 CRLF，但自身属性要求 LF；适配提交仅追加禁用自动换行转换的属性，保留原始源码字节，避免检出后出现伪修改。
 
-源码中存在仅大小写不同的文件，完整检出及编译需要 Linux 大小写敏感文件系统；macOS 本地跳过冲突文件的工作区写入，Git tree 中仍完整保留，不能在 macOS 直接重新添加整个官方源码目录。
+源码中存在 37 组仅大小写不同的文件名，完整检出需要大小写敏感文件系统；Linux Actions 正常检出。本机 macOS 已将唯一 SDK 仓库迁入大小写敏感 APFS 磁盘映像，挂载路径保持 /Users/lql/Downloads/audio/glodon_xiaozhi_spaker_sdk，全部 77 个文件完整检出并逐个核对 Git 对象。不再使用第二个 worktree 或跳过大小写冲突文件。重启后在 xiaoai 执行 sh scripts/mount-sdk.sh，或通过 sh build.sh firmware 自动挂载。
 
 ## 构建、审查与发布门槛
 
