@@ -1,0 +1,30 @@
+#!/bin/sh
+# The SDK loads RTL8723DS; this service only owns its provisioned Wi-Fi client.
+set -eu
+umask 077
+CONF=/userdata/xiaoai/network/wpa_supplicant.conf
+RUNTIME=/tmp/xiaoai/network
+start() {
+  [ -s "$CONF" ] || { echo 'XiaoAI Wi-Fi not provisioned; use USB ADB.'; return 0; }
+  mkdir -p "$RUNTIME"
+  chmod 700 "$RUNTIME"
+  n=0
+  while [ ! -d /sys/class/net/wlan0 ] && [ "$n" -lt 10 ]; do sleep 1; n=$((n+1)); done
+  [ -d /sys/class/net/wlan0 ] || { echo 'RTL8723DS wlan0 unavailable; inspect S36wifibt-init.sh.' >&2; return 1; }
+  if [ -s "$RUNTIME/wpa.pid" ] && kill -0 "$(cat "$RUNTIME/wpa.pid")" 2>/dev/null; then
+    echo 'XiaoAI Wi-Fi already running'; return 0
+  fi
+  ip link set wlan0 up
+  wpa_supplicant -B -i wlan0 -c "$CONF" -P "$RUNTIME/wpa.pid"
+  udhcpc -b -i wlan0 -p "$RUNTIME/dhcp.pid"
+}
+stop() {
+  for pair in "wpa:wpa_supplicant" "dhcp:udhcpc"; do
+    name=${pair%:*}; executable=${pair#*:}
+    if [ -s "$RUNTIME/$name.pid" ]; then
+      start-stop-daemon -K -p "$RUNTIME/$name.pid" -x "$(command -v "$executable")" || true
+      rm -f "$RUNTIME/$name.pid"
+    fi
+  done
+}
+case "${1:-}" in start) start;; stop) stop;; restart) stop; start;; *) echo 'Usage: start|stop|restart' >&2; exit 2;; esac

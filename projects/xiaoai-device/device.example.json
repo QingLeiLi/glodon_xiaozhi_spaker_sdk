@@ -1,0 +1,23 @@
+{
+  "device": {
+    "tts_command": "/usr/sbin/tts_play.sh --notify-pns {text}",
+    "play_url_command": "mphelper pause 2>/dev/null || true; killall miplayer 2>/dev/null; exec miplayer -f {url}",
+    "stop_audio_command": "killall -CONT miplayer 2>/dev/null || true; killall tts_play.sh miplayer 2>/dev/null; mphelper pause",
+    "pause_audio_command": "mphelper pause 2>/dev/null || true; for p in $(pidof miplayer 2>/dev/null); do kill -STOP \"$p\" 2>/dev/null || true; done",
+    "resume_audio_command": "pids=$(pidof miplayer 2>/dev/null); if [ -n \"$pids\" ]; then for p in $pids; do kill -CONT \"$p\" 2>/dev/null || true; done; else mphelper play 2>/dev/null || true; fi",
+    "duck_audio_command": "amixer sget mysoftvol | awk -F'[][]' '/%/ {print $2; exit}' | tr -d '%' >/tmp/xiaoai/device/mysoftvol.before; amixer sset mysoftvol 25% >/dev/null 2>&1 || true",
+    "unduck_audio_command": "v=$(cat /tmp/xiaoai/device/mysoftvol.before 2>/dev/null); if [ -n \"$v\" ]; then amixer sset mysoftvol \"${v}%\" >/dev/null 2>&1 || true; fi; rm -f /tmp/xiaoai/device/mysoftvol.before",
+    "abort_command": "killall tts_play.sh miplayer 2>/dev/null; mphelper pause 2>/dev/null || true; ubus call mediaplayer media_control '{\"player\":\"mediaplayer\",\"action\":\"pause\",\"volume\":0}' 2>/dev/null || true; ubus call mediaplayer player_play_operation '{\"media\":\"app_ios\",\"action\":\"stop\"}' 2>/dev/null || true",
+    "led_enabled": true,
+    "led_listening": 3,
+    "led_user_speaking": 4,
+    "led_thinking": 2,
+    "led_speaking": 5
+  },
+  "volume_get_command": "mphelper volume_get",
+  "volume_set_command": "mphelper volume_set {value} 0",
+  "playback_volume_get_command": "amixer sget mysoftvol",
+  "playback_volume_set_command": "amixer sset mysoftvol {value}%",
+  "tts_escape_json": true,
+  "native_voice_control_enabled": false
+}

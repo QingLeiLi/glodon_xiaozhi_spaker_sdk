@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "archive": "rk3308_linux5.10_rkr8_sdk.repo.tar.gz",
+  "archiveSha256": "46f5ef1a682c1f27a676f0167e57f5e003ced4993d20405881d873a9ecdcdf04",
+  "release": "rk3308-linux-5.10-gen-rkr8",
+  "kernelVersion": "5.10.209",
+  "manifestFiles": [
+    {
+      "path": "common/amp/amp-rkr8.xml",
+      "sha256": "83bdcc821cdbcad1b746ea5dbd774108f9f73bb56be585478f6646f283e5a7f9"
+    },
+    {
+      "path": "common/linux/linux5.10-rkr8.xml",
+      "sha256": "9feaa5c9849adee2d05f0e0310244516fbe47b0d64ee61cc24e4eb732f6677db"
+    },
+    {
+      "path": "include/rk3308_5.10_doc.xml",
+      "sha256": "552fc24b1b7e01b2082be13cb7cbe9e9e7426e89ee95279bb083a8c7e8a25693"
+    },
+    {
+      "path": "rk3308_linux/rk3308_linux5.10_release_v1.5.0_20240620.xml",
+      "sha256": "d6508ef11c2bc487bb40a4ca6f18ecc4d4a5461c06974a2f32d314e44ce2d6cf"
+    }
+  ],
+  "projects": [
+    {
+      "path": "app/lvgl_demo",
+      "name": "linux/app/lvgl_demo",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "9f28c246c84ac70cea6cc84b03bb909f34f13529",
+      "tree": "4a048e8a59b1cc346e22d853db1b4cfeeb3df322"
+    },
+    {
+      "path": "app/rkadk",
+      "name": "linux/bsp/rkadk",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "730332c398a4dc679e37860cb51b711632e1830e",
+      "tree": "ec453abe2ee3f0f713a67d30f7d3391cd9d4bab4"
+    },
+    {
+      "path": "buildroot",
+      "name": "linux/buildroot",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "b9db7b0efea608057e0cdc610bfcc2c08ccb908d",
+      "tree": "c789aec4028496940197e1156434fae2a4f90a9e"
+    },
+    {
+      "path": "debian",
+      "name": "linux/debian",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "97dbb1f3c1bd17585612b837b48d5252368d91e5",
+      "tree": "5a4cd93b42fdbfc94ba74b556b444d213eceae90"
+    },
+    {
+      "path": "device/rockchip",
+      "name": "linux/device/rockchip",
+      "revision": "refs/tags/rk3308-linux-5.10-gen-rkr8",
+      "commit": "4694b3137d2522c46a184cbe33b4321125fcb9be",
+      "tree": "943183f996505ab2721cfa0cc8478ea7ad7bcf53"
+    },
+    {
+      "path": "docs",
+      "name": "linux/bsp/docs",
+      "revision": "release",
+      "commit": "2085ecc7d7c6c0a3f8ab8ca8f66d246ae4101309",
+      "tree": "96ea9eaf9d87346a15a1548261181ab463362a3c"
+    },
+    {
+      "path": "docs/cn",
+      "name": "linux/bsp/docs",
+      "revision": "cn",
+      "commit": "39697b5b2da1d9da93d3f700c70a812ed370331a",
+      "tree": "dc8440eb7c8a7b04ceca3133b80dff7327addf6a"
+    },
+    {
+      "path": "docs/cn/RK3308",
+      "name": "linux/bsp/internal_doc",
+      "revision": "rk3308-cn",
+      "commit": "c0c05c6abd1b2b7f2a6e139fae3dc033ce811b6e",
+      "tree": "f35f3083670ec7deeaa2ab8e8399361f94694ded"
+    },
+    {
+      "path": "docs/en",
+      "name": "linux/bsp/docs",
+      "revision": "en",
+      "commit": "4287106b6aad18839604708723f0d4ea275fc88c",
+      "tree": "f1458f8bd7bac3f0f8b6212ad04ecb564247ac75"
+    },
+    {
+      "path": "docs/en/RK3308",
+      "name": "linux/bsp/internal_doc",
+      "revision": "rk3308-en",
+      "commit": "11957f7faff0cc6f9bb73f085c100e34317258dd",
+      "tree": "fb10583eca70327df6d0667800959690c0cc718c"
+    },
+    {
+      "path": "external/alsa-config",
+      "name": "linux/external/alsa-config",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "60018d18bdedaccf661c175ab364ae95ebe58a48",
+      "tree": "dbbac43a86111a2fb3b2f1304e7c0c2cabe9b6e7"
+    },
+    {
+      "path": "external/chromium",
+      "name": "linux/external/chromium",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "5ceccf2ddeb9879deb89966ae14ab39c4bec1933",
+      "tree": "6157c82f29bdb4e323beab7eed89dc74cd689a8b"
+    },
+    {
+      "path": "external/common_algorithm",
+      "name": "linux/external/common_algorithm",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "86e6e3e423f28c56692d90cd869798d8e8ce08d0",
+      "tree": "45bd97db8f9ed9db769c4a30e9f0f697ab09067b"
+    },
+    {
+      "path": "external/drm-cursor",
+      "name": "linux/drm-cursor",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "23cebd5dd33a3073f296533954d4c211481891ab",
+      "tree": "cf81ac4eacb340393511e231727ab6fc7209848d"
+    },
+    {
+      "path": "external/gstreamer-rockchip",
+      "name": "linux/gstreamer-rockchip",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "6c90d19b502e36f6228b2d3d31230363bb690b2d",
+      "tree": "68165a1fc471a11b8fe69a921db2e11eaa44ebc4"
+    },
+    {
+      "path": "external/libmali",
+      "name": "linux/libmali",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "3c3843198ecc0a7a80537fa562faa0b9cfcc3f8a",
+      "tree": "335526ae70d2107ae9cf5552017985f9a552687b"
+    },
+    {
+      "path": "external/linux-rga",
+      "name": "linux/linux-rga",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "2bff35ced87d66e4412720298f21552f2dc85ae3",
+      "tree": "f0ed6cf7c2586680a984deea10857d7a0a0b3fa8"
+    },
+    {
+      "path": "external/mpp",
+      "name": "rk/mpp",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "7f6ea0ad8ccd32e4f362f27828e35bc3a7200585",
+      "tree": "b90e82b30e150d758c328a152e7711686eb1857f"
+    },
+    {
+      "path": "external/recovery",
+      "name": "linux/recovery",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "dde564ddd12376a8674b3974216cdf37166da5ed",
+      "tree": "f7efc852cc17bf9465dc5169cffe6500f026a609"
+    },
+    {
+      "path": "external/rk_ethercat_release",
+      "name": "linux/external/rk_ethercat_release",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "5fc4657be8f6bf1fc36e4b492cb18885afb56587",
+      "tree": "5de45e3d32ba896a01353726285f80bd042dea0e"
+    },
+    {
+      "path": "external/rk_pcba_test",
+      "name": "linux/external/rk_pcba_test",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "9ca36b2bf70f2f164b1891f1ac1ce2bf8eb9325c",
+      "tree": "c88bba67188e7ec31c17e15c4d5e0bfd8b2afa51"
+    },
+    {
+      "path": "external/rkscript",
+      "name": "linux/external/rkscript",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "9c0fc79e9afe73142b2c9557242db7a74be06cac",
+      "tree": "b346289c3035f363da2148ef3b26d3424fe52738"
+    },
+    {
+      "path": "external/rktoolkit",
+      "name": "linux/external/rktoolkit",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "bc1d85d6d2a39c67ed2d619f6faf1a996d542722",
+      "tree": "3448062a8b43655eb93328a7ccd1eba6407bb40d"
+    },
+    {
+      "path": "external/rkupdate",
+      "name": "linux/external/rkupdate",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "e9cd4fe07733f807057fd7a6bd5e8d42a59624a7",
+      "tree": "88ef8029a60acfa1a03cd6a267a01acaf75f1cb0"
+    },
+    {
+      "path": "external/rkwifibt",
+      "name": "linux/external/rkwifibt",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "f4b13f7af66eaa023f942150fb3b1c6e79ddb90e",
+      "tree": "bcca0a77c1724dc61da821ea945a7584e42f4019"
+    },
+    {
+      "path": "external/rkwifibt-app",
+      "name": "linux/external/rkwifibt-app",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "b33a2ca23ca87ccdb64982fac7d0b1791ab714dc",
+      "tree": "84173f2c3aa9b3e1b537bde06781224dcacf3ef6"
+    },
+    {
+      "path": "external/rockchip-test",
+      "name": "linux/rockchip-test",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "4cc483a7b81b3733ecff9b050ea8cebc897abbad",
+      "tree": "ebb1b14a2a26677514c3553cf79ae2b4c77f3792"
+    },
+    {
+      "path": "external/rockit",
+      "name": "linux/rockit",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "51768b80b2d1f4f9e11f49ee0f38c35e1d38714c",
+      "tree": "cb2b28c53008a575cf2aad1494c1f72f5637c8c3"
+    },
+    {
+      "path": "external/security/bin",
+      "name": "linux/security/bin",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "5f205632413911a0abe8d13c93bae9dfc72829b7",
+      "tree": "ec31d5ad5454407c9402c614649ee32cdade1968"
+    },
+    {
+      "path": "external/security/librkcrypto",
+      "name": "rk/librkcrypto",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "62795797b3aa3b3e9a6c32672a0c4d3d0f44c78a",
+      "tree": "8a00c5953f21ca1b2be7cd72ced47eccf0506a6c"
+    },
+    {
+      "path": "external/security/rk_tee_user",
+      "name": "android/rk/platform/system/rk_tee_user",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "43cb181927e1357f118c6caeceddaa538da19e06",
+      "tree": "c0ec12a20d457926e3d20340c558566c52bb4a70"
+    },
+    {
+      "path": "external/uac_app",
+      "name": "linux/external/uac_app",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "434c2d15193589fd9960eb910c76333ab3446675",
+      "tree": "e8f9c1d314515bc6f7ca34bbaaf313282403a731"
+    },
+    {
+      "path": "external/uvc_app",
+      "name": "linux/external/uvc_app",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "d889984e50904d4615b0fc2668292201e273ebb3",
+      "tree": "cdfc1d80027d5a5a4210eb327469f23d129e0780"
+    },
+    {
+      "path": "external/xserver",
+      "name": "linux/xserver",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "b42163ed9f416788301f8bdc5babb219225b2429",
+      "tree": "693dc051edf55b56fc0626fe78b7b1aefc93d851"
+    },
+    {
+      "path": "kernel",
+      "name": "rk/kernel",
+      "revision": "refs/tags/linux-5.10-gen-rkr8.1",
+      "commit": "5a93df0fd68143df0466e1ce5765c6b72ef50f29",
+      "tree": "3771f89c9556bf8a740c1398116e7a030423b70b"
+    },
+    {
+      "path": "prebuilts/gcc/linux-x86/aarch64/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu",
+      "name": "rk/prebuilts/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "adbb295a970c4b39dc487c95226fe84d2c460072",
+      "tree": "d2a1c61ab489af193b5f71ec5e3fad2bad91d5f5"
+    },
+    {
+      "path": "prebuilts/gcc/linux-x86/arm/gcc-arm-10.3-2021.07-x86_64-arm-none-linux-gnueabihf",
+      "name": "rk/prebuilts/gcc-arm-10.3-2021.07-x86_64-arm-none-linux-gnueabihf",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "2e89382ca3f8c34086272509ae4d7a5c340ffafc",
+      "tree": "fa10656acae26a066bb85d3e04ca43b6d6891ac1"
+    },
+    {
+      "path": "prebuilts/gcc/linux-x86/arm/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux",
+      "name": "rk/prebuilts/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "9bbfea5b9d8650964f2c1f5874f575f44ab0cea5",
+      "tree": "990970ad21c135755afc62911f8099a44b1edbb9"
+    },
+    {
+      "path": "rkbin",
+      "name": "rk/rkbin",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "13d2874ded7af754372d1b2c048ce7854f4fdf5f",
+      "tree": "c8c31e94c2c2be308d2635b61d4746773aedc356"
+    },
+    {
+      "path": "rtos",
+      "name": "rtos/rt-thread/rt-thread",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "9fb602ce1c42af7d5689de84a36df5ce600c0e8b",
+      "tree": "37ef245677fecd544e754fc8bd390cd2c59dbf3a"
+    },
+    {
+      "path": "rtos/Rockchip-docs",
+      "name": "rtos/rt-thread/Rockchip-docs",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "5e86bc532f4fb8b6fcbd4d80100b60a10b6ac3a7",
+      "tree": "ec4205f9e67dbfd7e2b6ec640ce0988f5830f358"
+    },
+    {
+      "path": "rtos/applications/rtthread-apps",
+      "name": "rtos/rt-thread/rtthread-apps",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "525c38360aa48b77535294d6e58d6b0cdf776539",
+      "tree": "5df7ce829f12a4ce946b0ef782ceb56814108ac8"
+    },
+    {
+      "path": "rtos/applications/wearable",
+      "name": "rtos/rt-thread/wearable",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "d619ce7684d3414589f7b4ff7c9d754e953c87e9",
+      "tree": "14af5640f64e888942b9169e0cfc4e24f05830ab"
+    },
+    {
+      "path": "rtos/bsp/rockchip/pisces",
+      "name": "rtos/rt-thread/bsp/rockchip-pisces",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "a9c4482818aa8c2b9876006f75da4e4d9b61e746",
+      "tree": "e4596908a9146bd6a4b378cad68f64e72c06428f"
+    },
+    {
+      "path": "rtos/third_party/audio/audio_server/source",
+      "name": "rtos/components/audio",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "4efa8b5e79f8cebe798338f2a6d49c70e657698c",
+      "tree": "6ba4d8c247c11fda430f348fc5f8b7380c3f5c6f"
+    },
+    {
+      "path": "tools",
+      "name": "linux/tools",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "b99cb9c5989b9ab7d5e7f8e318052a49254f9537",
+      "tree": "34aa31133f4a97a666367c9ce6f2996f74d138f4"
+    },
+    {
+      "path": "u-boot",
+      "name": "android/rk/u-boot",
+      "revision": "refs/tags/linux-5.10-gen-rkr8",
+      "commit": "6e378f44073480767188ec460c5e3a9b1dfc8b1a",
+      "tree": "cb809e726756b458e633e7e1fdee4badab8390d9"
+    }
+  ],
+  "links": [
+    {
+      "project": "docs/cn",
+      "type": "linkfile",
+      "dest": "docs/cn/RK3308/Rockchip_Developer_Guide_Linux_Software_CN.pdf",
+      "src": "Rockchip_Developer_Guide_Linux_Software_CN.pdf"
+    },
+    {
+      "project": "docs/en",
+      "type": "linkfile",
+      "dest": "docs/en/RK3308/Rockchip_Developer_Guide_Linux_Software_EN.pdf",
+      "src": "Rockchip_Developer_Guide_Linux_Software_EN.pdf"
+    },
+    {
+      "project": "buildroot",
+      "type": "linkfile",
+      "src": "build/envsetup.sh",
+      "dest": "envsetup.sh"
+    },
+    {
+      "project": "device/rockchip",
+      "type": "linkfile",
+      "src": "common/scripts/build.sh",
+      "dest": "build.sh"
+    },
+    {
+      "project": "device/rockchip",
+      "type": "linkfile",
+      "src": "common/Makefile",
+      "dest": "Makefile"
+    },
+    {
+      "project": "device/rockchip",
+      "type": "linkfile",
+      "src": "common/scripts/rkflash.sh",
+      "dest": "rkflash.sh"
+    }
+  ],
+  "authentication": "local hash; no vendor signature supplied"
+}

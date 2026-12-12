@@ -1,0 +1,11 @@
+{
+  "package": "httpdate",
+  "version": "1.0.3",
+  "source": "https://github.com/pyfisch/httpdate",
+  "revision": null,
+  "note": "Source retrieved from master; content pinned by SHA-256, Git commit not resolved. Cargo.toml omits benchmark/dev dependencies.",
+  "files": {
+    "src/lib.rs": "acf34cf322f03d1fced64b11a6ad36efc6d1e65bdf3ff933353ab8f8d52325dc",
+    "src/date.rs": "88db5213ddaaf932318bf2505624fdda6fbea26900a0b77404f4993ddd7fc185"
+  }
+}

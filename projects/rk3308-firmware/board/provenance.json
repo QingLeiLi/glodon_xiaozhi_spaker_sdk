@@ -1,0 +1,44 @@
+{
+  "board": "Glodon Xiaozhi RK3308",
+  "wiringReference": {
+    "repository": "https://github.com/QingLeiLi/glodon_xiaozhi_spaker_sdk",
+    "commit": "de6ee46e8",
+    "path": "kernel/arch/arm64/boot/dts/rockchip/rk3308-glodon-xiaozhi-speaker.dts",
+    "sha256": "7c99f9ea4efc189634ce30cc0ceea8cdefe2bc8cebd2524cbe8b8c7cf0b22a49",
+    "role": "Board wiring and user-verified boot reference only; no personal application/rootfs copied"
+  },
+  "officialBase": "../baseline.lock.json",
+  "loaderSource": {
+    "repository": "https://github.com/rockchip-linux/rkbin",
+    "commit": "11fd61f774935ed6871cea6c986fa9321f62896b",
+    "files": [
+      {
+        "name": "rk3308_ddr_589MHz_uart2_m1_v1.30.bin",
+        "sha256": "6a7e4b63bed0c131a760b4e63ad0e8ecc44f9a6315d0b761ff611af45b061250"
+      },
+      {
+        "name": "rk3308_usbplug_v1.27.bin",
+        "sha256": "ae4f7b2c3d5bbcc66b76d49796bf26676533a5f3f06f45b028194127f0aa45a5"
+      }
+    ],
+    "archiveHistoryVerified": true,
+    "licenseReference": {
+      "path": "../loader/LICENSE",
+      "revision": "13d2874ded7af754372d1b2c048ce7854f4fdf5f",
+      "note": "License from the selected Rockchip rkbin SDK revision; historical binary bytes also match the official Git objects retained in this archive."
+    }
+  },
+  "hardwareEvidence": {
+    "ddr": "DDR1.30 bytes match original flash backup; RAM boot and flashing verified by user",
+    "ioDomainsMicrovolt": [
+      3300000,
+      3300000,
+      1800000,
+      3300000,
+      1800000,
+      3300000
+    ],
+    "firmwareBoot": "Board wiring booted on earlier 5.10.198 build; new 5.10.209 image must be tested",
+    "flashLogicalSectors": 220672
+  }
+}

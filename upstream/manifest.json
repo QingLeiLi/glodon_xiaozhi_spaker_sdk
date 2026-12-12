@@ -1,0 +1,161 @@
+{
+  "repositories": {
+    "open-xiaoai": {
+      "commit": "58089a43f864a1c35082819b007572794a2a9f6c",
+      "url": "https://github.com/OwnDing/open-xiaoai.git"
+    },
+    "xiaoai-agent": {
+      "commit": "9be04e56c329cb83ad5169e9e06794e8d7097a0e",
+      "url": "https://github.com/stevenjoezhang/xiaoai-agent.git"
+    }
+  },
+  "files": [
+    {
+      "repository": "open-xiaoai",
+      "path": "LICENSE",
+      "snapshot": "upstream/open-xiaoai/LICENSE",
+      "sha256": "9e84b7ec35584499df180c2e037bedb713082b19fd7e8cbf3bdf8a99043c72e6",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/LICENSE"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/services/audio/config.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/services/audio/config.rs",
+      "sha256": "74b18430fcc5cb18724c77946d550d75cc474a38e454919fdd581531d9e6fb28",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/services/audio/config.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/services/audio/play.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/services/audio/play.rs",
+      "sha256": "bd7dc0fb72433218504ba3bba5cc1f950f95afdbbbe8da23cb5c49f2c1c5c44b",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/services/audio/play.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/services/monitor/playing.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/services/monitor/playing.rs",
+      "sha256": "70c2595a40451a81efe681b33b3f6b6ebbd7ea2dfb6db04b4c8e0a41ffba1506",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/services/monitor/playing.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/services/speaker.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/services/speaker.rs",
+      "sha256": "b7d61eb343d62a62ce682bba6145e4baafad4d0cb60e998e1fa9ef7da9ff0b38",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/services/speaker.rs"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": ".github/workflows/build-agent.yml",
+      "snapshot": "upstream/xiaoai-agent/.github/workflows/build-agent.yml",
+      "sha256": "db6cf35616f6dc347d225e0a84b7f6b41a4311f3979d8f73b6c77eeb207f59f4",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/.github/workflows/build-agent.yml"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "AGENTS.md",
+      "snapshot": "upstream/xiaoai-agent/AGENTS.md",
+      "sha256": "0c22f0b882287c3253d46016369aa69857eda32af8668057516889a38a927e0a",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/AGENTS.md"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "LICENSE",
+      "snapshot": "upstream/xiaoai-agent/LICENSE",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/LICENSE"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "xiaoai-agent/rust-toolchain.toml",
+      "snapshot": "upstream/xiaoai-agent/xiaoai-agent/rust-toolchain.toml",
+      "sha256": "e59c5da37d1f9f4e0f815bc188cb6056fc7410c9cdaa9673c2d44da557c75d12",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/xiaoai-agent/rust-toolchain.toml"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "xiaoai-agent/src/config.rs",
+      "snapshot": "upstream/xiaoai-agent/xiaoai-agent/src/config.rs",
+      "sha256": "a04dbf50bb3672b5959368d7cbf37534a1b57ea815f7949a6e8e5b398accf00c",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/xiaoai-agent/src/config.rs"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "xiaoai-agent/src/device.rs",
+      "snapshot": "upstream/xiaoai-agent/xiaoai-agent/src/device.rs",
+      "sha256": "12918ea3510d143495a493d554662056a185f6bebc22785ed16e37b710f71d50",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/xiaoai-agent/src/device.rs"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "xiaoai-agent/src/shell.rs",
+      "snapshot": "upstream/xiaoai-agent/xiaoai-agent/src/shell.rs",
+      "sha256": "0b02f66c31ebe6e2a1b621f5cdd1f6223805096e16869818b41311d37db8a01b",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/xiaoai-agent/src/shell.rs"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "xiaoai-agent/src/speech.rs",
+      "snapshot": "upstream/xiaoai-agent/xiaoai-agent/src/speech.rs",
+      "sha256": "1218bc0bb34052520781ccbd6653c542cc4bd367ff99868f2ca586e04f780461",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/xiaoai-agent/src/speech.rs"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "xiaoai-agent/start-agent.sh",
+      "snapshot": "upstream/xiaoai-agent/xiaoai-agent/start-agent.sh",
+      "sha256": "aa8e6db05fbd2c0a3c85889ab1742d0b36443971890a5b5edb97022901e6e691",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/xiaoai-agent/start-agent.sh"
+    },
+    {
+      "repository": "xiaoai-agent",
+      "path": "xiaoai-agent/src/main.rs",
+      "snapshot": "upstream/xiaoai-agent/xiaoai-agent/src/main.rs",
+      "sha256": "99324da4b20f814da73a3e8ab207e2f7649c8e83af993f9ff6620bebac04b32d",
+      "source_url": "https://github.com/stevenjoezhang/xiaoai-agent/blob/9be04e56c329cb83ad5169e9e06794e8d7097a0e/xiaoai-agent/src/main.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/services/connect/data.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/services/connect/data.rs",
+      "sha256": "949f7d188315c1d721c7bf2724a7862ce7b1d0671e7c0cd0df37b158f90aaade",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/services/connect/data.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/services/connect/handler.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/services/connect/handler.rs",
+      "sha256": "f22ac8b100307c846e1e7d7776860e482e3ba582f3dd82952810e39f2a518418",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/services/connect/handler.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/services/connect/message.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/services/connect/message.rs",
+      "sha256": "f8a8462aa69204872d5548fc403c19ee9bf301d9004ef52f7cfd8852011b0ad7",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/services/connect/message.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/services/connect/rpc.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/services/connect/rpc.rs",
+      "sha256": "588f3767167a9558ab446350fb2ed14a40d732d22d769b60c6d3522e1d79c5cf",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/services/connect/rpc.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/utils/task.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/utils/task.rs",
+      "sha256": "ce29538b019f5e145a60e8ce83a326f75cd157bee4c9112a32d3a765fa4b5cb6",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/utils/task.rs"
+    },
+    {
+      "repository": "open-xiaoai",
+      "path": "packages/client-rust/src/bin/client.rs",
+      "snapshot": "upstream/open-xiaoai/packages/client-rust/src/bin/client.rs",
+      "sha256": "95f766de6c8dc7255ae8e023fa7cf8732e7ee17c92018fcb6f2749715fff62f9",
+      "source_url": "https://github.com/OwnDing/open-xiaoai/blob/58089a43f864a1c35082819b007572794a2a9f6c/packages/client-rust/src/bin/client.rs"
+    }
+  ]
+}
