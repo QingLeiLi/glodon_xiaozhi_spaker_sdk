@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "decisionDate": "2026-12-12",
+  "chip": "RK3308",
+  "architecture": "aarch64",
+  "selected": {
+    "family": "Rockchip RK3308 Linux 5.10 reference SDK",
+    "releaseTag": "linux-5.10-gen-rkr8",
+    "archiveName": "rk3308_linux5.10_rkr8_sdk.repo.tar.gz",
+    "sourcePage": "https://docs.radxa.com/en/rockpi/rockpis0/other-os/buildroot",
+    "sourceDocument": {
+      "repository": "https://github.com/radxa-docs/docs",
+      "path": "i18n/en/docusaurus-plugin-content-docs/current/rockpi/rockpis0/other-os/buildroot.md",
+      "blobSha": "98ff86626c47e88f8cc3cc5923c829ff9b4011a2"
+    },
+    "downloads": {
+      "baidu": "https://pan.baidu.com/s/1RWrkBVUtrAAEEu1dn_G0ww?pwd=e9nj",
+      "mega": "https://mega.nz/file/Jr4iVQrZ#YJl0XwnueoDA2uwXSc3y0H_FfSr3Dn2NMa-F_anCfyg"
+    },
+    "selectionConfirmed": true,
+    "archiveAcquired": false,
+    "archiveSha256": null,
+    "resolvedManifestSha256": null,
+    "componentRevisions": null,
+    "exactKernelVersion": null,
+    "pristineTreeVerified": false,
+    "verificationNote": "Reference package named by Radxa official docs; original archive and manifests not inspected. MEGA metadata requests timed out. Not established as the newest Rockchip release."
+  },
+  "notSelected": [
+    {
+      "family": "Rockchip RK3308 Linux 6.1 SDK",
+      "reason": "Public BSP kernel confirmed; complete SDK release package and matching manifest not acquired. Kernel branch alone is not an SDK."
+    },
+    {
+      "family": "Mainline Linux 6.18",
+      "reason": "Deferred: codec revision B rejection, absent BSP hardware VAD implementation, and incompatible rkflash/FTL storage path require separate engineering."
+    }
+  ],
+  "existingSnapshot": {
+    "repository": "https://github.com/QingLeiLi/glodon_xiaozhi_spaker_sdk",
+    "checkpoint": "de6ee46e8",
+    "kernel": "5.10.198",
+    "role": "Recovery and reference only; not an authenticated official SDK baseline",
+    "recoveryArtifact": "/Users/lql/Downloads/audio/xiaozhi-rk3308"
+  },
+  "boardAdaptation": {
+    "ddr": "Original-backup-matched V1.30, 589 MHz UART2_M1",
+    "usbplug": "V1.27; RAM download and Flash identification verified by user",
+    "flashBoot": "SPI Flash V1.32; part of the successfully written local firmware",
+    "flashLogicalSectors": 220672,
+    "usb": "SDK usbdevice owns adb uac2; do not add UAC2 with a competing init script",
+    "status": "Separate patches to be reviewed and reapplied after pristine baseline acquisition"
+  },
+  "excludedProductContent": [
+    "Personal speaker_app executable and its supervisor",
+    "Personal Web UI and developer login banner",
+    "Personal wake-word/ONNX model bundles and runtime overlays",
+    "Personal cloud API endpoints and product configuration"
+  ],
+  "licensePolicy": "Preserve upstream copyright, author attribution and license files; product-content removal does not permit removing third-party notices.",
+  "nextGate": "Acquire full archive; compute SHA256; extract .repo and locked manifest; confirm all component revisions, license terms and offline checkout; only then replace the source baseline."
+}
