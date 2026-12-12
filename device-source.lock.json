@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "originRepository": "QingLeiLi/xiaoai",
-  "originCommit": "f94693686087b2838b193fb04c146661ca29c3e8",
+  "originCommit": "b14e49dbe059ddf18e3a5c6d009dd1d46a826e5e",
   "scope": "Shared Device controller source snapshot; edit in xiaoai and refresh with scripts/sync-sdk-device.py",
   "adaptations": [
     "Workspace contains Device only; Cargo.lock pruned offline with all dependency versions checked against origin"
@@ -16,7 +16,7 @@
     "docs/api.md": "b48f54ab8b60383f58fc5864578f987aebf5cb6de31ae545578c41bc4602fe57",
     "docs/capabilities.md": "7770bde6ceee216a3f4ba8fdb226fe031a3e8cd5c26889f224a3ba44e489a712",
     "docs/music-ducking.md": "4fb1073228b02c2cabdc9358190cc079b4a18d2b8ef0e314b9bca18722d9d0df",
-    "docs/rk3308-ma.md": "94bfa9d169c9a37f32c2fa573178a69e7690f8605c6bbaaa06df38a5dab45bb0",
+    "docs/rk3308-ma.md": "1a56d219acb708cccfe93205c91499ba33ea3286ac3489b43428ddb4de48bf9d",
     "docs/upstream-reuse.md": "13f83743bb9a97c488b97392f2f98d98af4b4675f9538f5dfaacdfab4b06a920",
     "projects/shared/env.mjs": "e7137cd65b85b83a80e7f5f4b5a84012c83d3ddef438b6973ea6d88f820b9039",
     "projects/shared/runtime.sh": "0b70efd512255fd6278a338c78b232909b830130d868c558ffdcffe1a358398c",
