@@ -1,0 +1,15 @@
+{
+  "hardware": "alsa",
+  "device": {
+    "led_enabled": false
+  },
+  "native_voice_control_enabled": false,
+  "volume_get_command": "amixer -c 0 sget 'Xiaoai Master' | awk -F'[][]' '/%/ {gsub(/%/, \"\", $2); print $2; exit}' ",
+  "volume_set_command": "amixer -c 0 sset 'Xiaoai Master' {value}%",
+  "playback_volume_get_command": "amixer -c 0 sget 'Xiaoai Music'",
+  "playback_volume_set_command": "amixer -c 0 sset 'Xiaoai Music' {value}%",
+  "buttons": {
+    "input_name": "gpio-keys",
+    "volume_step": 5
+  }
+}

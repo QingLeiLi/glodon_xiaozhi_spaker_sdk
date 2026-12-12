@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+umask 077
+export XIAOAI_DEVICE_CONFIG=/userdata/xiaoai/device/device.json
+SERVICE=/usr/lib/xiaoai/device/service.sh
+case "${1:-}" in
+  start)
+    if ! awk '$2 == "/userdata" {found=1} END {exit !found}' /proc/mounts; then
+      echo 'XiaoAI: /userdata is not mounted; refusing to write persistent data.' >&2; exit 1
+    fi
+    mkdir -p /userdata/xiaoai/device
+    chmod 700 /userdata/xiaoai /userdata/xiaoai/device
+    if [ ! -s "$XIAOAI_DEVICE_CONFIG" ]; then
+      echo 'XiaoAI Device not provisioned; upload configuration through USB ADB.'
+      exit 0
+    fi
+    exec sh "$SERVICE" start
+    ;;
+  stop|restart|status|check|logs|info|doctor|capabilities|call)
+    exec sh "$SERVICE" "$@" ;;
+  *) echo 'Usage: start|stop|restart|status|check|logs|info|doctor|capabilities|call' >&2; exit 2 ;;
+esac

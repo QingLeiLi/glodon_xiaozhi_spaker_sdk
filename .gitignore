@@ -1,0 +1,6 @@
+/target/
+/dist/
+settings.env
+*.log
+.DS_Store
+__pycache__/

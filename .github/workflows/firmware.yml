@@ -1,0 +1,113 @@
+name: Build RK3308 official BSP firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk_release:
+        description: 'SDK source release tag in this repository (used when no URL is supplied)'
+        required: false
+        type: string
+        default: sdk-rk3308-rkr8
+      sdk_url:
+        description: 'Optional public HTTPS archive URL; private or multipart URLs belong in RK3308_SDK_URLS secret'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rk3308-official-firmware-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firmware:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      TZ: Asia/Shanghai
+      RK_SDK_DIR: ${{ github.workspace }}/target/rk3308-sdk
+      BR2_DL_DIR: ${{ github.workspace }}/target/rk3308-sdk/buildroot/dl
+    steps:
+      - name: Checkout product recipes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate pins and prepare host
+        run: |
+          sh build.sh firmware --check
+          bash projects/rk3308-firmware/tools/host-linux.sh
+      - name: Download verified official SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SDK_RELEASE_TAG: ${{ inputs.sdk_release }}
+          SDK_DOWNLOAD_URLS: ${{ inputs.sdk_url || secrets.RK3308_SDK_URLS }}
+        run: python3 projects/rk3308-firmware/tools/download-sdk.py
+      - name: Import reference archive
+        run: |
+          python3 projects/rk3308-firmware/tools/import-sdk.py target/rk3308-sdk.repo.tar.gz target/rk3308-sdk-repo --sha256 46f5ef1a682c1f27a676f0167e57f5e003ced4993d20405881d873a9ecdcdf04
+          rm target/rk3308-sdk.repo.tar.gz
+      - name: Export pinned official source trees
+        run: |
+          python3 projects/rk3308-firmware/tools/materialize.py target/rk3308-sdk-repo "$RK_SDK_DIR"
+          # The export is immutable and its commits/trees are recorded in the lock.
+          # This is ephemeral runner scratch; retain the local original archive.
+          rm -rf target/rk3308-sdk-repo
+          df -h .
+      - name: Install Rust ARM64 target
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal
+          rustup target add --toolchain 1.96.0 aarch64-unknown-linux-musl
+      - name: Install Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+      - name: Build the shared Device service
+        run: |
+          cargo +1.96.0 install cargo-zigbuild --locked --version 0.23.0
+          sh scripts/build-rust.sh device rk3308
+      - name: Apply isolated board and product layer
+        run: python3 projects/rk3308-firmware/tools/prepare.py "$RK_SDK_DIR" --binary target/aarch64-unknown-linux-musl/release/xiaoai-device
+      - name: Restore downloaded Buildroot sources
+        id: downloads
+        uses: actions/cache/restore@v4
+        with:
+          path: target/rk3308-sdk/buildroot/dl
+          key: rk3308-downloads-v2-${{ hashFiles('projects/rk3308-firmware/baseline.lock.json', 'projects/rk3308-firmware/board/*defconfig') }}
+          restore-keys: |
+            rk3308-downloads-v2-${{ hashFiles('projects/rk3308-firmware/baseline.lock.json', 'projects/rk3308-firmware/board/*defconfig') }}-
+      - name: Build official firmware
+        timeout-minutes: 300
+        run: sh build.sh firmware --build
+      - name: Inspect updated source downloads
+        if: ${{ !cancelled() && steps.downloads.outcome == 'success' }}
+        id: cache-state
+        env:
+          CACHE_PREFIX: ${{ steps.downloads.outputs.cache-primary-key }}
+          CACHE_MATCHED_KEY: ${{ steps.downloads.outputs.cache-matched-key }}
+        run: python3 projects/rk3308-firmware/tools/cache-state.py
+      - name: Save source downloads only when changed
+        if: ${{ !cancelled() && steps.cache-state.outputs.save == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: target/rk3308-sdk/buildroot/dl
+          key: ${{ steps.cache-state.outputs.key }}
+      - name: Upload RKDevTool images
+        uses: actions/upload-artifact@v4
+        with:
+          name: rk3308-official-xiaoai-${{ github.run_number }}
+          path: target/rk3308-artifacts/firmware/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Sanitize SDK logs
+        if: always()
+        run: python3 projects/rk3308-firmware/tools/collect.py logs
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rk3308-official-logs-${{ github.run_number }}
+          path: target/rk3308-artifacts/logs/
+          if-no-files-found: warn
+          retention-days: 7
