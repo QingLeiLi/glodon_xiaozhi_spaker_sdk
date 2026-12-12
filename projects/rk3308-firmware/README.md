@@ -4,7 +4,7 @@
 
 ## 常用命令
 
-SDK 仓库 `official-bsp` 工作目录：
+SDK 仓库 `master` 工作目录：
 
 ```sh
 # 轻量检查，不编译 SDK：
@@ -15,7 +15,7 @@ sh build.sh firmware --provision
 sh build.sh firmware --sdk-parts /Users/lql/Downloads/audio/rk3308_linux5.10_rkr8_sdk.repo.tar.gz
 ```
 
-GitHub Actions 使用现有 `firmware.yml` 工作流入口，手动运行时选择 **official-bsp** 分支。产物 `rk3308-official-xiaoai-<编号>` 包含 RKDevTool 使用的 update.img 和分区镜像；日志是单独的 artifact。源码与配置说明见下文，当前进度见 [适配状态](STATUS.md)。
+GitHub Actions 使用现有 `firmware.yml` 工作流入口，手动运行时选择 **master** 分支。产物 `rk3308-official-xiaoai-<编号>` 包含 RKDevTool 使用的 update.img 和分区镜像；日志是单独的 artifact。源码与配置说明见下文，当前进度见 [适配状态](STATUS.md)。
 
 ## 系统布局与 MA/MCP
 

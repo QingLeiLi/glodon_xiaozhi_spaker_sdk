@@ -19,4 +19,4 @@
 
 补充：按官方 wifibt 启动依赖加入 hciconfig 工具，关闭 BlueALSA；蓝牙控制器尚未实测。USB ADB+UAC2 的新镜像枚举与 UAC2 实际音频路径均待验收，尚无 USB→板载扬声器的直通服务。
 
-系统源码入口已移至现有 SDK 仓库 official-bsp 分支，Device 源码由 xiaoai f946936 快照复用，依赖版本与原锁一致。master 继续保留恢复参考。
+系统源码入口已移至现有 SDK 仓库 master 分支，Device 源码由 xiaoai f946936 快照复用，依赖版本与原锁一致。legacy-sdk 继续保留恢复参考。
