@@ -2,12 +2,6 @@ name: Package RK3308 diagnostic loaders
 
 on:
   workflow_dispatch:
-  push:
-    branches: [master]
-    paths:
-      - .github/workflows/loader-diagnostics.yml
-      - ci/package-diagnostic-loaders.py
-      - ci/loader-inputs/**
 
 permissions:
   contents: read
