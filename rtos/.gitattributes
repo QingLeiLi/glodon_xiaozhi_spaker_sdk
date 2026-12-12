@@ -45,3 +45,7 @@ COPYING text
 *.sct -text
 *.xsd -text
 Jamfile -text
+
+# Keep the imported SDK byte-for-byte, including vendor CRLF blobs.
+# The source commit contains mixed line endings despite the rules above.
+* -text

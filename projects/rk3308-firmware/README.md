@@ -61,6 +61,8 @@ USB 的 ADB+UAC2 由官方 usbdevice 统一管理，禁止第二个脚本抢占 
 
 工作流只缓存 Buildroot 下载目录 buildroot/dl，不缓存完整 SDK 和构建输出。根目录 build.sh 是官方 SDK 入口；产品层辅助命令在 projects/rk3308-firmware/build.sh。在 xiaoai 仓库仍可使用 sh build.sh firmware 转发这些命令。
 
+官方 RTOS 部分提交含 CRLF，但自身属性要求 LF；适配提交仅追加禁用自动换行转换的属性，保留原始源码字节，避免检出后出现伪修改。
+
 源码中存在仅大小写不同的文件，完整检出及编译需要 Linux 大小写敏感文件系统；macOS 本地跳过冲突文件的工作区写入，Git tree 中仍完整保留，不能在 macOS 直接重新添加整个官方源码目录。
 
 ## 构建、审查与发布门槛
