@@ -16,13 +16,14 @@ start() {
   fi
   ip link set wlan0 up
   wpa_supplicant -B -i wlan0 -c "$CONF" -P "$RUNTIME/wpa.pid"
-  udhcpc -b -i wlan0 -p "$RUNTIME/dhcp.pid"
+  # Association is asynchronous; retry promptly after the initial discover burst.
+  udhcpc -b -A 3 -i wlan0 -p "$RUNTIME/dhcp.pid"
 }
 stop() {
   for pair in "wpa:wpa_supplicant" "dhcp:udhcpc"; do
     name=${pair%:*}; executable=${pair#*:}
     if [ -s "$RUNTIME/$name.pid" ]; then
-      start-stop-daemon -K -p "$RUNTIME/$name.pid" -x "$(command -v "$executable")" || true
+      start-stop-daemon -K -p "$RUNTIME/$name.pid" -n "$executable" || true
       rm -f "$RUNTIME/$name.pid"
     fi
   done

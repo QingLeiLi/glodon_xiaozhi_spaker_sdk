@@ -20,3 +20,9 @@
 补充：按官方 wifibt 启动依赖加入 hciconfig 工具，关闭 BlueALSA；蓝牙控制器尚未实测。USB ADB+UAC2 的新镜像枚举与 UAC2 实际音频路径均待验收，尚无 USB→板载扬声器的直通服务。
 
 系统源码入口已移至现有 SDK 仓库 master 分支，Device 源码由 xiaoai b14e49d 快照复用，依赖版本与原锁一致。legacy-sdk 继续保留恢复参考。
+
+## 2026-12-13 实机反馈
+
+7e21a9a18 云构建成功并刷入；实机启动 Linux 5.10.209 aarch64，USB ADB 可用，ALSA card 0/1、UAC2 和 Loopback 已枚举。Device 私有配置下发后正常运行。RTL8723DS 已连接 ghjy-2g（WPA2-PSK），DHCP 手动触发续租后取得 IPv4 与默认路由；说明 Wi-Fi 认证与 DHCP 链路可用。尚未验证实际出声、MA 长播、按键和断电恢复。
+
+发现网络脚本以 -x 匹配 BusyBox udhcpc 导致停止失败，修正为 PID 与进程名同时匹配；DHCP 首次请求早于认证时，将无租约重试间隔设为 3 秒，避免等待默认长间隔。此脚本更新尚需设备重启及重复 restart 实测。
