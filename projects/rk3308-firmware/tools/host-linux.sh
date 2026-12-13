@@ -13,10 +13,14 @@ sudo apt-get install -y --no-install-recommends \
     build-essential gcc-multilib g++-multilib git rsync cpio unzip zip \
     xz-utils wget curl ca-certificates file bc bison flex cmake ninja-build \
     patch gettext pkg-config automake autoconf libtool libssl-dev libncurses-dev \
-    zlib1g-dev libc6-dev-i386 python3 python3-pip python3-setuptools python3-dev \
+    zlib1g-dev libc6-dev-i386 python2 python3 python3-pip python3-setuptools python3-dev \
     libelf-dev device-tree-compiler u-boot-tools fakeroot e2fsprogs dosfstools \
     mtools parted expect expect-dev bsdextrautils uuid-dev liblz4-tool lzop \
     swig texinfo libgmp-dev libmpc-dev libmpfr-dev
+# U-Boot explicitly invokes PYTHON=python2; retain the separate Python 3 tools.
+python2 -c 'import sys; assert sys.version_info[:2] == (2, 7)'
+python3 --version
+bash device/rockchip/common/scripts/check-loader.sh
 if grep -wq metadata_csum_seed /etc/mke2fs.conf; then
     echo 'Incompatible e2fsprogs config; use the pinned Ubuntu 22.04 image.' >&2
     exit 1

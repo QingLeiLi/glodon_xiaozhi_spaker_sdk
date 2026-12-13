@@ -27,6 +27,8 @@ jobs:
       - name: Validate pins and prepare host
         run: |
           sh projects/rk3308-firmware/build.sh --check
+          python3 -m unittest discover -s projects/rk3308-firmware/tests -p 'test_*.py'
+          bash -n device/rockchip/common/scripts/build.sh
           bash projects/rk3308-firmware/tools/host-linux.sh
       - name: Install Rust ARM64 target
         run: |

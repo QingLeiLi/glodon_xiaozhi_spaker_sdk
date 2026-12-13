@@ -284,7 +284,10 @@ run_hooks()
 			# Ignore unrelated hooks
 			hook_check "$hook" "$1" "$2" || continue
 
-			if ! "$hook" $@; then
+			if "$hook" "$@"; then
+				continue
+			else
+				# Capture the command status, not the status of a negation.
 				HOOK_RET=$?
 				err_handler $HOOK_RET \
 					"${FUNCNAME[0]} $*" "$hook $*"

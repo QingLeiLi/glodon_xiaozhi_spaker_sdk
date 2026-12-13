@@ -65,6 +65,12 @@ USB 的 ADB+UAC2 由官方 usbdevice 统一管理，禁止第二个脚本抢占 
 
 源码中存在 37 组仅大小写不同的文件名，完整检出需要大小写敏感文件系统；Linux Actions 正常检出。本机 macOS 已将唯一 SDK 仓库迁入大小写敏感 APFS 磁盘映像，挂载路径保持 /Users/lql/Downloads/audio/glodon_xiaozhi_spaker_sdk，全部 77 个文件完整检出并逐个核对 Git 对象。不再使用第二个 worktree 或跳过大小写冲突文件。重启后在 xiaoai 执行 sh scripts/mount-sdk.sh，或通过 sh build.sh firmware 自动挂载。
 
+## 构建主机兼容修补
+
+Ubuntu 22.04 主机安装独立的 python2 包，供官方 U-Boot 的 PYTHON=python2 使用；现有 Python 3 工具入口保持独立。主机准备阶段执行官方 check-loader.sh，依赖缺失在编译前失败。
+
+官方 build.sh 的 run_hooks 原先在 if ! 命令 后读取退出码，失败会被记为 0；这里仅修正该条件分支并保留原始失败码。回归测试模拟 Loader 失败并通过 tee 写日志，确认退出码传出且不会执行后续 rootfs 审查。镜像仍由官方构建入口产生。
+
 ## 构建、审查与发布门槛
 
 1. 检查来源锁、兼容 Loader 哈希、分区边界和脚本语法。
