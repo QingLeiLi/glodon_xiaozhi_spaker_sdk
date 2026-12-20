@@ -11,7 +11,12 @@ def audit(sdk):
     kernel = (sdk / 'kernel/.config').read_text().splitlines()
     if 'CONFIG_COMPAT=y' not in kernel:
         raise ValueError('Official static ARM32 adbd requires AArch32 kernel compatibility')
-    for disabled in ['BR2_PACKAGE_PULSEAUDIO', 'BR2_PACKAGE_BLUEZ_ALSA', 'BR2_PACKAGE_RKWIFIBT_APP',
+    if 'CONFIG_BT_BREDR=y' not in kernel:
+        raise ValueError('Bluetooth A2DP requires Classic Bluetooth support')
+    for required in ['BR2_PACKAGE_BLUEZ_ALSA', 'BR2_PACKAGE_BLUEZ5_UTILS_CLIENT']:
+        if required + '=y' not in config:
+            raise ValueError('Missing Bluetooth runtime package: ' + required)
+    for disabled in ['BR2_PACKAGE_PULSEAUDIO', 'BR2_PACKAGE_RKWIFIBT_APP',
                      'BR2_PACKAGE_DROPBEAR', 'BR2_PACKAGE_INPUT_EVENT_DAEMON', 'BR2_TARGET_ENABLE_ROOT_LOGIN']:
         if disabled + '=y' in config:
             raise ValueError('Unexpected enabled service: ' + disabled)
@@ -19,6 +24,13 @@ def audit(sdk):
                  'usr/share/alsa/alsa.conf', 'usr/bin/adbd', 'etc/init.d/S42xiaoai-network', 'etc/init.d/S80xiaoai-device', 'etc/xiaoai-build.json']:
         if not (root / name).is_file():
             raise ValueError('Missing runtime file: ' + name)
+    for name in ['bluealsa', 'bluealsa-aplay', 'bluetoothctl']:
+        if not any((root / directory / name).is_file() for directory in ['usr/bin', 'usr/sbin']):
+            raise ValueError('Missing Bluetooth command: ' + name)
+    for name in ['etc/init.d/S40bluetoothd', 'etc/init.d/S41xiaoai-bluealsa',
+                 'usr/lib/alsa-lib/libasound_module_pcm_bluealsa.so']:
+        if not (root / name).is_file():
+            raise ValueError('Missing Bluetooth runtime file: ' + name)
     for name in ['usr/lib/xiaoai/device/device.json', 'userdata/xiaoai/device/device.json',
                  'oem/bin/speaker_app', 'etc/init.d/S99speaker.sh', 'etc/init.d/S98uac2',
                  'etc/profile.d/99-banner.sh']:

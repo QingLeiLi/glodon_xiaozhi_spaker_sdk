@@ -38,6 +38,12 @@ def main():
     copy(board / 'rk3308-xiaoai.dts', sdk / 'kernel/arch/arm64/boot/dts/rockchip/rk3308-xiaoai.dts')
     copy(board / 'rk3308_xiaoai.config', sdk / 'kernel/arch/arm64/configs/rk3308_xiaoai.config')
     copy(board / 'rockchip_rk3308_xiaoai_release_defconfig', sdk / 'buildroot/configs/rockchip_rk3308_xiaoai_release_defconfig')
+    # BlueZ default storage is outside the writable userdata partition.
+    bluez = sdk / 'buildroot/package/bluez5_utils/bluez5_utils.mk'
+    recipe = bluez.read_text()
+    if recipe.count('--localstatedir=/data\n') != 1:
+        raise ValueError('Expected official BlueZ local state directory')
+    bluez.write_text(recipe.replace('--localstatedir=/data\n', '--localstatedir=/userdata/xiaoai\n'))
     copy(board / 'RK3308MINIALL_XIAOAI_DDR130.ini', sdk / 'rkbin/RKBOOT/RK3308MINIALL_XIAOAI_DDR130.ini')
     provenance = json.loads((board / 'provenance.json').read_text())
     for entry in provenance['loaderSource']['files']:

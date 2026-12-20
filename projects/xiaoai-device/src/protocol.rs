@@ -204,6 +204,7 @@ pub enum Operation {
     Stop,
     LedShow(u8),
     LedHide(u8),
+    AudioOutputs,
     PcmStart(crate::audio::config::AudioConfig),
     PcmWrite(Vec<u8>),
     PcmStop,
@@ -433,6 +434,10 @@ impl Command {
                 } else {
                     LedHide(p.effect_id)
                 }
+            }
+            ("audio_output", "list") => {
+                no_params(&self.params)?;
+                AudioOutputs
             }
             ("pcm", "start") => {
                 let p = params::<crate::audio::config::AudioConfig>(&self.params)?;

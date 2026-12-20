@@ -1,0 +1,27 @@
+#!/bin/sh
+# Host role only: send PCM to paired Bluetooth sinks through BlueALSA.
+set -eu
+umask 077
+PID=/run/xiaoai-bluealsa.pid
+
+start() {
+  if ! awk '$2 == "/userdata" {found=1} END {exit !found}' /proc/mounts; then
+    echo 'XiaoAI Bluetooth: /userdata is not mounted; skipping BlueALSA.' >&2
+    return 1
+  fi
+  mkdir -p /userdata/xiaoai/lib/bluetooth
+  chmod 700 /userdata/xiaoai/lib/bluetooth
+  start-stop-daemon -S -q -m -b -p "$PID" -x "$DAEMON" -- -p a2dp-source --syslog
+}
+
+stop() {
+  start-stop-daemon -K -q -p "$PID" -x "$DAEMON" || true
+  rm -f "$PID"
+}
+
+DAEMON=$(command -v bluealsa)
+case "${1:-}" in
+  start) start ;;
+  stop) stop ;;
+  *) echo 'Usage: start|stop' >&2; exit 2 ;;
+esac

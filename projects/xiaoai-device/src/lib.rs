@@ -1,5 +1,6 @@
 pub mod audio;
 pub mod backend;
+mod bluetooth;
 pub mod buttons;
 pub mod config;
 pub mod device;

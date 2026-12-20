@@ -57,7 +57,7 @@ fn requirements(op: &Operation) -> &'static [&'static str] {
 }
 
 struct PcmSession {
-    _output: Arc<OwnedMutexGuard<()>>,
+    output: Option<Arc<OwnedMutexGuard<()>>>,
     player: Arc<AudioPlayer>,
     config: AudioConfig,
 }
@@ -81,9 +81,30 @@ impl NativeBackend {
         }
     }
     async fn start_pcm(&self, config: &AudioConfig) -> Result<Value, ApiError> {
+        let mut playback = config.clone();
+        if let PcmStream::Bluetooth(address) = config.stream {
+            if self.config.hardware != Hardware::Alsa {
+                return Err(ApiError::new(
+                    "CAPABILITY_UNAVAILABLE",
+                    "Bluetooth output backend unavailable",
+                ));
+            }
+            let outputs = crate::bluetooth::list().await.map_err(native_error)?;
+            if !outputs.iter().any(|output| output.id == config.stream) {
+                return Err(ApiError::new(
+                    "RESOURCE_BUSY",
+                    "Bluetooth output is offline",
+                ));
+            }
+            playback.pcm = crate::bluetooth::pcm(address);
+        }
+        let bluetooth = matches!(config.stream, PcmStream::Bluetooth(_));
         let mut sessions = self.pcm.lock().await;
-        if sessions.contains_key(&config.stream)
-            || (!sessions.is_empty()
+        let onboard = sessions.values().find_map(|session| session.output.clone());
+        if sessions.len() >= 16
+            || sessions.contains_key(&config.stream)
+            || (!bluetooth
+                && onboard.is_some()
                 && (config.stream == PcmStream::Main || sessions.contains_key(&PcmStream::Main)))
         {
             return Err(ApiError::new(
@@ -91,25 +112,26 @@ impl NativeBackend {
                 "PCM stream is active or conflicts with legacy output",
             ));
         }
-        let output = if let Some(session) = sessions.values().next() {
-            session._output.clone()
+        let output = if bluetooth || onboard.is_some() {
+            if bluetooth {
+                None
+            } else {
+                onboard
+            }
         } else {
-            Arc::new(
-                self.output
-                    .clone()
-                    .try_lock_owned()
-                    .map_err(|_| ApiError::new("RESOURCE_BUSY", "audio output is busy"))?,
-            )
+            Some(Arc::new(self.output.clone().try_lock_owned().map_err(
+                |_| ApiError::new("RESOURCE_BUSY", "audio output is busy"),
+            )?))
         };
         let player = Arc::new(AudioPlayer::new());
         player
-            .start(Some(config.clone()))
+            .start(Some(playback))
             .await
             .map_err(|e| ApiError::new("DEVICE_COMMAND_FAILED", e.to_string()))?;
         sessions.insert(
             config.stream,
             PcmSession {
-                _output: output,
+                output,
                 player,
                 config: config.clone(),
             },
@@ -131,8 +153,9 @@ impl NativeBackend {
                 "PCM chunk is not frame aligned",
             ));
         }
-        session
-            .player
+        let player = session.player.clone();
+        drop(sessions);
+        player
             .play(bytes.to_vec())
             .await
             .map_err(|e| ApiError::new("DEVICE_COMMAND_FAILED", e.to_string()))?;
@@ -266,6 +289,12 @@ impl Backend for NativeBackend {
         "native"
     }
     fn available(&self, op: &Operation) -> Result<(), ApiError> {
+        if matches!(op, Operation::AudioOutputs) && self.config.hardware != Hardware::Alsa {
+            return Err(ApiError::new(
+                "CAPABILITY_UNAVAILABLE",
+                "Bluetooth output backend unavailable",
+            ));
+        }
         if matches!(op, Operation::Wake(_) | Operation::NativeAsk(_))
             && !self.config.native_voice_control_enabled
         {
@@ -286,6 +315,7 @@ impl Backend for NativeBackend {
             use Operation::*;
             match op {
                 Info | Capabilities | Diagnose | Stop | OperationGet(_) => &[][..],
+                AudioOutputs => &["bluetoothctl", "bluealsa-aplay"][..],
                 VolumeGet | VolumeSet(_) | VolumeAdjust(_) | MixerGet | MixerSet(_)
                 | VolumeDuck | VolumeUnduck => &["amixer"][..],
                 PcmStart(_) | PcmWrite(_) | PcmStop | PcmWriteStream(_, _) | PcmStopStream(_) => {
@@ -501,6 +531,9 @@ impl Backend for NativeBackend {
                     self.device.shut_led(*id).await.map_err(native_error)?;
                     json!({"effect_id":id,"visible":false,"state_verified":false})
                 }
+                AudioOutputs => {
+                    json!({"outputs":crate::bluetooth::list().await.map_err(native_error)?})
+                }
                 PcmStart(config) => self.start_pcm(config).await?,
                 PcmWrite(bytes) => self.write_pcm(PcmStream::Main, bytes).await?,
                 PcmWriteStream(stream, bytes) => self.write_pcm(*stream, bytes).await?,
@@ -639,6 +672,7 @@ pub fn catalogue(backend: &dyn Backend) -> Value {
     let empty = json!({"type":"object","properties":{},"additionalProperties":false});
     let object = |properties: Value, required: Vec<&str>| json!({"type":"object","properties":properties,"required":required,"additionalProperties":false});
     let text = json!({"type":"string","minLength":1,"maxLength":8192});
+    let stream = json!({"type":"string","pattern":"^(main|music|voice|bt-[a-f0-9]{12})$"});
     let entries: Vec<(&str, &str, Operation, Value)> = vec![
         ("device", "info", Operation::Info, empty.clone()),
         (
@@ -649,6 +683,12 @@ pub fn catalogue(backend: &dyn Backend) -> Value {
         ),
         ("device", "diagnose", Operation::Diagnose, empty.clone()),
         ("device", "boot", Operation::BootGet, empty.clone()),
+        (
+            "audio_output",
+            "list",
+            Operation::AudioOutputs,
+            empty.clone(),
+        ),
         ("microphone", "get", Operation::MicGet, empty.clone()),
         (
             "microphone",
@@ -736,7 +776,7 @@ pub fn catalogue(backend: &dyn Backend) -> Value {
             "start",
             Operation::PcmStart((*crate::audio::config::AUDIO_CONFIG).clone()),
             object(
-                json!({"stream":{"enum":["main","music","voice"]},"pcm":{"enum":["default","notify"]},"channels":{"type":"integer","minimum":1,"maximum":2},"bits_per_sample":{"enum":[16,24,32]},"sample_rate":{"enum":[8000,16000,24000,44100,48000]},"period_size":{"type":"integer","minimum":32,"maximum":8192},"buffer_size":{"type":"integer","minimum":32,"maximum":32768}}),
+                json!({"stream":stream,"pcm":{"enum":["default","notify"]},"channels":{"type":"integer","minimum":1,"maximum":2},"bits_per_sample":{"enum":[16,24,32]},"sample_rate":{"enum":[8000,16000,24000,44100,48000]},"period_size":{"type":"integer","minimum":32,"maximum":8192},"buffer_size":{"type":"integer","minimum":32,"maximum":32768}}),
                 vec![
                     "pcm",
                     "channels",
@@ -752,7 +792,7 @@ pub fn catalogue(backend: &dyn Backend) -> Value {
             "write",
             Operation::PcmWrite(vec![]),
             object(
-                json!({"stream":{"enum":["main","music","voice"]},"data_base64":{"type":"string","maxLength":43692}}),
+                json!({"stream":stream,"data_base64":{"type":"string","maxLength":43692}}),
                 vec!["data_base64"],
             ),
         ),
@@ -760,7 +800,7 @@ pub fn catalogue(backend: &dyn Backend) -> Value {
             "pcm",
             "stop",
             Operation::PcmStop,
-            object(json!({"stream":{"enum":["main","music","voice"]}}), vec![]),
+            object(json!({"stream":stream}), vec![]),
         ),
         (
             "operation",
