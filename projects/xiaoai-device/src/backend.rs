@@ -62,6 +62,7 @@ struct PcmSession {
     config: AudioConfig,
 }
 pub struct NativeBackend {
+    bluetooth: crate::bluetooth::management::Manager,
     config: Config,
     device: Device,
     output: Arc<Mutex<()>>,
@@ -73,6 +74,7 @@ impl NativeBackend {
     pub fn new(config: Config) -> Self {
         Self {
             device: Device::new(config.device.clone()),
+            bluetooth: crate::bluetooth::management::Manager::new(crate::bluetooth::bluez::Bluez),
             config,
             output: Arc::new(Mutex::new(())),
             pcm: Mutex::new(BTreeMap::new()),
@@ -289,7 +291,9 @@ impl Backend for NativeBackend {
         "native"
     }
     fn available(&self, op: &Operation) -> Result<(), ApiError> {
-        if matches!(op, Operation::AudioOutputs) && self.config.hardware != Hardware::Alsa {
+        if matches!(op, Operation::AudioOutputs | Operation::Bluetooth(_))
+            && self.config.hardware != Hardware::Alsa
+        {
             return Err(ApiError::new(
                 "CAPABILITY_UNAVAILABLE",
                 "Bluetooth output backend unavailable",
@@ -315,7 +319,7 @@ impl Backend for NativeBackend {
             use Operation::*;
             match op {
                 Info | Capabilities | Diagnose | Stop | OperationGet(_) => &[][..],
-                AudioOutputs => &["bluetoothctl", "bluealsa-aplay"][..],
+                AudioOutputs | Bluetooth(_) => &["bluetoothctl", "bluealsa-aplay"][..],
                 VolumeGet | VolumeSet(_) | VolumeAdjust(_) | MixerGet | MixerSet(_)
                 | VolumeDuck | VolumeUnduck => &["amixer"][..],
                 PcmStart(_) | PcmWrite(_) | PcmStop | PcmWriteStream(_, _) | PcmStopStream(_) => {
@@ -531,6 +535,7 @@ impl Backend for NativeBackend {
                     self.device.shut_led(*id).await.map_err(native_error)?;
                     json!({"effect_id":id,"visible":false,"state_verified":false})
                 }
+                Bluetooth(request) => self.bluetooth.execute(request).await?,
                 AudioOutputs => {
                     json!({"outputs":crate::bluetooth::list().await.map_err(native_error)?})
                 }
@@ -580,7 +585,13 @@ impl Backend for MockBackend {
     fn name(&self) -> &'static str {
         "mock"
     }
-    fn available(&self, _: &Operation) -> Result<(), ApiError> {
+    fn available(&self, op: &Operation) -> Result<(), ApiError> {
+        if matches!(op, Operation::Bluetooth(_)) {
+            return Err(ApiError::new(
+                "CAPABILITY_UNAVAILABLE",
+                "Bluetooth management requires a native BlueZ adapter",
+            ));
+        }
         Ok(())
     }
     fn execute<'a>(&'a self, op: &'a Operation) -> BoxFuture<'a, Result<Value, ApiError>> {
@@ -673,7 +684,7 @@ pub fn catalogue(backend: &dyn Backend) -> Value {
     let object = |properties: Value, required: Vec<&str>| json!({"type":"object","properties":properties,"required":required,"additionalProperties":false});
     let text = json!({"type":"string","minLength":1,"maxLength":8192});
     let stream = json!({"type":"string","pattern":"^(main|music|voice|bt-[a-f0-9]{12})$"});
-    let entries: Vec<(&str, &str, Operation, Value)> = vec![
+    let mut entries: Vec<(&str, &str, Operation, Value)> = vec![
         ("device", "info", Operation::Info, empty.clone()),
         (
             "device",
@@ -812,10 +823,27 @@ pub fn catalogue(backend: &dyn Backend) -> Value {
             ),
         ),
     ];
+    use crate::bluetooth::management::{Action, Confirmation, Request};
+    entries.extend([
+        ("bluetooth", "list", Operation::Bluetooth(Request::List), empty.clone()),
+        ("bluetooth", "scan", Operation::Bluetooth(Request::Scan), empty.clone()),
+        ("bluetooth", "confirm", Operation::Bluetooth(Request::Confirm(Confirmation {
+            challenge_id: String::new(), accept: false, pin: None
+        })), object(json!({"challenge_id":{"type":"string"},"accept":{"type":"boolean"},"pin":{"type":"string","maxLength":16}}), vec!["challenge_id","accept"])),
+    ]);
+    for (action, operation) in [
+        ("pair", Action::Pair),
+        ("connect", Action::Connect),
+        ("disconnect", Action::Disconnect),
+        ("forget", Action::Forget),
+    ] {
+        entries.push(("bluetooth", action, Operation::Bluetooth(Request::Change(operation, String::new())),
+            object(json!({"address":{"type":"string","pattern":"^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$"}}), vec!["address"])));
+    }
     json!({"protocol_version":"1","backend":backend.name(),"hardware_verified":false,"operations":entries.into_iter().map(|(capability,action,op,schema)|{
         let error=backend.available(&op).err();
-        json!({"capability":capability,"action":action,"available":error.is_none(),"unavailable_reason":error,"params_schema":schema,"wait":if capability=="operation" {vec!["completed"]}else{vec!["completed","accepted"]},"completion_semantics":"command_or_process_exit; not guaranteed audible completion"})
-    }).collect::<Vec<_>>(),"reserved":[{"capability":"speech_frontend","available":false,"reason":"managed by xiaoai-audio-client; HTTP frontend bridge unavailable"},{"capability":"infrared","available":false,"reason":"requires device-specific verification"},{"capability":"bluetooth","available":false,"reason":"requires device-specific verification"}]})
+        json!({"capability":capability,"action":action,"available":error.is_none(),"unavailable_reason":error,"params_schema":schema,"wait":if capability=="operation" || (capability=="bluetooth"&&matches!(action,"list"|"confirm")) {vec!["completed"]}else{vec!["completed","accepted"]},"completion_semantics":"command_or_process_exit; not guaranteed audible completion"})
+    }).collect::<Vec<_>>(),"reserved":[{"capability":"speech_frontend","available":false,"reason":"managed by xiaoai-audio-client; HTTP frontend bridge unavailable"},{"capability":"infrared","available":false,"reason":"requires device-specific verification"}]})
 }
 
 #[cfg(test)]

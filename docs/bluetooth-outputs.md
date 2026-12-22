@@ -38,3 +38,9 @@ printf '%s\n' '{"capability":"audio_output","action":"list"}' |
 已连接设备应出现在 `PLAYBACK` 的 A2DP 清单和 Device 输出中。配对记录在 `/userdata/xiaoai/lib/bluetooth`。如果音响上电后没有自动连上，在 `bluetoothctl` 中手动执行 `connect`。网关出现 `bridge.output_ready` 后，可逐个试播、检查断开和重连，再测同时连接两个端点及同步组播放。设备能否并发、Wi-Fi 与蓝牙共存时的稳定性及实际出声延迟需要实机确认。
 
 要恢复板载 MA 输出，将 `RK3308_BLUETOOTH_OUTPUTS` 改回 `false`，按第 2 步重新生成和部署。小爱下挂蓝牙输出后续可以复用同一 Device 输出接口及网关发现机制。
+
+## 网页管理
+
+更新 Device 后，在同一个设备地址打开 `/bluetooth`，用 Device 的 HTTP 令牌连接。让音响进入配对模式，点「扫描附近设备」，再选「配对并连接」。需要验证码时按页面提示操作。已配对设备可以单独连接、断开和忘记。忘记设备会删除这台小智保存的配对记录。页面显示的「可播放」来自 BlueALSA，播放器是否已注册请在 MA 中查看。ADB 配对命令也可继续使用。
+
+网页使用统一的 `/v1/control` 和 Bearer 鉴权。蓝牙管理能力为 `bluetooth.list`、`scan`、`pair`、`confirm`、`connect`、`disconnect` 和 `forget`。耗时操作可用 `wait: "accepted"` 提交，并通过 `operation.get` 查询。配对时 `bluetooth.list` 可能返回当前确认项，`bluetooth.confirm` 使用对应的 `challenge_id`。管理模块通过 Rust 的 `Radio` 接口调用平台后端；小智使用 BlueZ，设备页面和控制协议可以复用到其他平台。已有 `audio_output.list` 继续为网关提供播放输出。

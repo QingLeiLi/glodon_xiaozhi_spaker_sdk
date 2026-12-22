@@ -205,12 +205,19 @@ pub enum Operation {
     LedShow(u8),
     LedHide(u8),
     AudioOutputs,
+    Bluetooth(crate::bluetooth::management::Request),
     PcmStart(crate::audio::config::AudioConfig),
     PcmWrite(Vec<u8>),
     PcmStop,
     PcmWriteStream(crate::audio::config::PcmStream, Vec<u8>),
     PcmStopStream(crate::audio::config::PcmStream),
     OperationGet(String),
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BluetoothAddress {
+    address: String,
 }
 
 #[derive(Deserialize)]
@@ -435,6 +442,44 @@ impl Command {
                     LedHide(p.effect_id)
                 }
             }
+            (
+                "bluetooth",
+                "list" | "scan" | "pair" | "connect" | "disconnect" | "forget" | "confirm",
+            ) => {
+                use crate::bluetooth::management::{Action, Confirmation, Request};
+                Bluetooth(match self.action.as_str() {
+                    "list" | "scan" => {
+                        no_params(&self.params)?;
+                        if self.action == "list" {
+                            Request::List
+                        } else {
+                            Request::Scan
+                        }
+                    }
+                    "confirm" => {
+                        let confirmation = params::<Confirmation>(&self.params)?;
+                        confirmation.validate()?;
+                        Request::Confirm(confirmation)
+                    }
+                    action => {
+                        let p = params::<BluetoothAddress>(&self.params)?;
+                        let address =
+                            crate::bluetooth::normalize_address(&p.address).ok_or_else(|| {
+                                ApiError::new("INVALID_PARAMS", "Invalid Bluetooth address")
+                            })?;
+                        Request::Change(
+                            match action {
+                                "pair" => Action::Pair,
+                                "connect" => Action::Connect,
+                                "disconnect" => Action::Disconnect,
+                                "forget" => Action::Forget,
+                                _ => unreachable!(),
+                            },
+                            address,
+                        )
+                    }
+                })
+            }
             ("audio_output", "list") => {
                 no_params(&self.params)?;
                 AudioOutputs
@@ -503,6 +548,20 @@ impl Command {
                 ))
             }
         };
+        if self.wait == Wait::Accepted
+            && matches!(
+                op,
+                Bluetooth(
+                    crate::bluetooth::management::Request::List
+                        | crate::bluetooth::management::Request::Confirm(_)
+                )
+            )
+        {
+            return Err(ApiError::new(
+                "UNSUPPORTED_WAIT",
+                "Bluetooth list and confirm require completed wait",
+            ));
+        }
         if self.timeout_ms > 120_000 && !matches!(op, Speak(_) | Play(_)) {
             return Err(ApiError::invalid(
                 "only speech.speak and playback.play permit timeout_ms above 120000",

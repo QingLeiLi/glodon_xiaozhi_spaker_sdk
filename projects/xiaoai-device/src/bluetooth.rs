@@ -116,3 +116,10 @@ mod tests {
         );
     }
 }
+
+pub(crate) mod bluez;
+pub(crate) mod management;
+
+pub(crate) fn normalize_address(value: &str) -> Option<String> {
+    address(value).map(|_| value.to_ascii_uppercase())
+}

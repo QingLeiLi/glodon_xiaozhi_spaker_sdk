@@ -122,9 +122,27 @@ impl Engine {
         if let Plan::Single(p) = &plan {
             if matches!(
                 p.operation,
-                Operation::Stop | Operation::PcmStop | Operation::PcmStopStream(_)
+                Operation::Stop
+                    | Operation::PcmStop
+                    | Operation::PcmStopStream(_)
+                    | Operation::Bluetooth(crate::bluetooth::management::Request::Confirm(_))
             ) {
                 return self.dispatch(p.clone()).await;
+            }
+        }
+        if let Plan::Batch(batch, commands) = &plan {
+            if batch.wait == Wait::Accepted
+                && commands.iter().any(|command| {
+                    matches!(
+                        command.operation,
+                        Operation::Bluetooth(crate::bluetooth::management::Request::List)
+                    )
+                })
+            {
+                return Reply::failed(
+                    id,
+                    ApiError::new("UNSUPPORTED_WAIT", "Bluetooth list requires completed wait"),
+                );
             }
         }
         let permit = match self.plans.clone().try_acquire_owned() {
@@ -245,6 +263,7 @@ impl Engine {
                     | Operation::PcmStop
                     | Operation::PcmStopStream(_)
                     | Operation::OperationGet(_)
+                    | Operation::Bluetooth(crate::bluetooth::management::Request::Confirm(_))
             ) {
                 None
             } else {
@@ -269,9 +288,14 @@ impl Engine {
             Ok(data) => Reply::ok(id, data),
             Err(e) => Reply::failed(id, e),
         };
-        self.events
-            .send(json!({"type":"command.finished","result":reply}))
-            .ok();
+        if !matches!(
+            p.operation,
+            Operation::Bluetooth(crate::bluetooth::management::Request::List)
+        ) {
+            self.events
+                .send(json!({"type":"command.finished","result":reply}))
+                .ok();
+        }
         reply
     }
     async fn run_batch_timed(self: &Arc<Self>, batch: Batch, commands: Vec<Prepared>) -> Reply {

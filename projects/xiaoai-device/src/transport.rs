@@ -66,6 +66,27 @@ fn token_equal(left: &[u8], right: &[u8]) -> bool {
         .fold(0u8, |acc, (a, b)| acc | (a ^ b))
         == 0
 }
+fn web_asset(path: &str) -> Option<(&'static str, &'static str)> {
+    Some(match path {
+        "/" | "/test" | "/device.html" => (
+            "text/html; charset=utf-8",
+            include_str!("../web/device.html"),
+        ),
+        "/bluetooth" | "/bluetooth/" => (
+            "text/html; charset=utf-8",
+            include_str!("../web/bluetooth/index.html"),
+        ),
+        "/bluetooth/panel.css" => (
+            "text/css; charset=utf-8",
+            include_str!("../web/bluetooth/panel.css"),
+        ),
+        "/bluetooth/panel.mjs" => (
+            "text/javascript; charset=utf-8",
+            include_str!("../web/bluetooth/panel.mjs"),
+        ),
+        _ => return None,
+    })
+}
 async fn route(
     mut request: Request<Incoming>,
     engine: Arc<Engine>,
@@ -73,17 +94,18 @@ async fn route(
 ) -> Result<Response<Body>, Infallible> {
     // The self-contained UI contains no credentials and uses same-origin
     // authenticated fetch. No CORS exception or extra service is needed.
-    if request.method() == Method::GET
-        && matches!(request.uri().path(), "/" | "/test" | "/device.html")
+    if let Some((mime, content)) = (request.method() == Method::GET)
+        .then(|| web_asset(request.uri().path()))
+        .flatten()
     {
         return Ok(Response::builder()
             .status(200)
-            .header("content-type", "text/html; charset=utf-8")
+            .header("content-type", mime)
             .header("cache-control", "no-store")
             .header("x-content-type-options", "nosniff")
             .header("referrer-policy", "no-referrer")
-            .header("content-security-policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
-            .body(body(include_str!("../web/device.html")))
+            .header("content-security-policy", "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+            .body(body(content))
             .unwrap());
     }
     if request.method() == Method::GET && request.uri().path() == "/health" {
@@ -483,7 +505,7 @@ mod tests {
     #[tokio::test]
     async fn test_page_is_public_but_controls_still_require_bearer() {
         let engine = Engine::new(Arc::new(MockBackend::default()));
-        for path in ["/", "/test", "/device.html"] {
+        for path in ["/", "/test", "/device.html", "/bluetooth"] {
             let page = memory_http(
                 engine.clone(),
                 Request::builder()
@@ -510,7 +532,7 @@ mod tests {
             request(
                 "/v1/control",
                 None,
-                br#"{"capability":"device","action":"info"}"#,
+                br#"{"capability":"bluetooth","action":"forget","params":{"address":"AA:22:33:44:55:66"}}"#,
                 "application/json",
             ),
             Some("test-token"),

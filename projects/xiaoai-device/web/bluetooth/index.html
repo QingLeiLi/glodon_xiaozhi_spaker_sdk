@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>蓝牙音响 · Device</title>
+  <link rel="stylesheet" href="/bluetooth/panel.css">
+  <script type="module" src="/bluetooth/panel.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="shell"><a href="/">设备控制</a><span> / 蓝牙音响</span></nav>
+  </header>
+  <main class="shell">
+    <div class="heading">
+      <div><h1>蓝牙音响</h1><p id="adapter" class="muted">连接到设备后可以管理蓝牙输出。</p></div>
+      <button id="logout" class="quiet" type="button" hidden>退出管理</button>
+    </div>
+    <form id="login" class="card login">
+      <div><label for="token">Device 访问令牌</label><p class="muted" id="token-help">使用设备配置里的 HTTP 令牌。</p></div>
+      <div class="input-row">
+        <input id="token" type="password" required autocomplete="off" aria-describedby="token-help">
+        <button type="submit" class="primary">连接</button>
+      </div>
+    </form>
+    <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+    <section id="panel" hidden aria-label="蓝牙设备列表">
+      <section class="card">
+        <div class="section-heading"><div><h2>已配对</h2><p class="muted">已连接且可播放的音响会由网关自动注册到 MA。</p></div></div>
+        <ul id="paired" class="device-list"></ul>
+        <p id="paired-empty" class="empty">还没有已配对的音响。</p>
+      </section>
+      <section class="card">
+        <div class="section-heading">
+          <div><h2>附近设备</h2><p class="muted">让音响进入配对模式，再开始扫描。</p></div>
+          <button id="scan" class="primary" type="button">扫描附近设备</button>
+        </div>
+        <div id="scan-progress" class="scan-progress" hidden><progress aria-label="正在扫描附近设备"></progress></div>
+        <ul id="nearby" class="device-list"></ul>
+        <p id="nearby-empty" class="empty">扫描结果会显示在这里。</p>
+      </section>
+    </section>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy">
+    <form id="dialog-form">
+      <h2 id="dialog-title"></h2><p id="dialog-copy"></p>
+      <p id="code" class="code" hidden></p>
+      <div id="pin-group" hidden><label for="pin">配对验证码</label><input id="pin" type="text" maxlength="16" autocomplete="off" spellcheck="false"></div>
+      <div class="dialog-actions">
+        <button id="dialog-cancel" class="quiet" type="button">取消</button>
+        <button id="dialog-confirm" class="primary" type="submit">确认</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
