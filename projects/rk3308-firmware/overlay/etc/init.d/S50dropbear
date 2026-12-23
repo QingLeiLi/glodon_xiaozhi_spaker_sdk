@@ -1,0 +1,35 @@
+#!/bin/sh
+# Persistent SSH host identity and operator keys on the writable data partition.
+set -eu
+umask 077
+DAEMON=/usr/sbin/dropbear
+PID=/run/dropbear.pid
+DIR=/userdata/xiaoai/ssh
+HOST_KEY=$DIR/host_ed25519
+
+start() {
+    if ! awk '$2 == "/userdata" {mounted=1} END {exit !mounted}' /proc/mounts ||
+       [ ! -s "$DIR/authorized_keys" ]; then
+        echo 'XiaoAI SSH: provision authorized_keys through USB ADB to enable SSH.'
+        return 0
+    fi
+    chmod 700 "$DIR"
+    chmod 600 "$DIR/authorized_keys"
+    if [ ! -s "$HOST_KEY" ]; then
+        /usr/bin/dropbearkey -t ed25519 -f "$HOST_KEY" >/dev/null
+    fi
+    chmod 600 "$HOST_KEY"
+    start-stop-daemon -S -q -o -p "$PID" -x "$DAEMON" -- -s -j -k -p 22 -P "$PID" -r "$HOST_KEY"
+}
+
+stop() {
+    start-stop-daemon -K -q -o -p "$PID" -x "$DAEMON"
+    rm -f "$PID"
+}
+
+case "${1:-}" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; start ;;
+    *) echo 'Usage: start|stop|restart' >&2; exit 2 ;;
+esac

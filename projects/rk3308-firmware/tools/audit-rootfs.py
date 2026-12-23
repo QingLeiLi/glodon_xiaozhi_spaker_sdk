@@ -13,11 +13,11 @@ def audit(sdk):
         raise ValueError('Official static ARM32 adbd requires AArch32 kernel compatibility')
     if 'CONFIG_BT_BREDR=y' not in kernel:
         raise ValueError('Bluetooth A2DP requires Classic Bluetooth support')
-    for required in ['BR2_PACKAGE_BLUEZ_ALSA', 'BR2_PACKAGE_BLUEZ5_UTILS_CLIENT']:
+    for required in ['BR2_PACKAGE_BLUEZ_ALSA', 'BR2_PACKAGE_BLUEZ5_UTILS_CLIENT', 'BR2_PACKAGE_DROPBEAR']:
         if required + '=y' not in config:
-            raise ValueError('Missing Bluetooth runtime package: ' + required)
+            raise ValueError('Missing required runtime package: ' + required)
     for disabled in ['BR2_PACKAGE_PULSEAUDIO', 'BR2_PACKAGE_RKWIFIBT_APP',
-                     'BR2_PACKAGE_DROPBEAR', 'BR2_PACKAGE_INPUT_EVENT_DAEMON', 'BR2_TARGET_ENABLE_ROOT_LOGIN']:
+                     'BR2_PACKAGE_INPUT_EVENT_DAEMON', 'BR2_TARGET_ENABLE_ROOT_LOGIN']:
         if disabled + '=y' in config:
             raise ValueError('Unexpected enabled service: ' + disabled)
     for name in ['usr/lib/xiaoai/device/xiaoai-device', 'usr/lib/xiaoai/device/alsa.conf',
@@ -39,9 +39,25 @@ def audit(sdk):
     usb = (root / 'etc/profile.d/usbdevice.sh').read_text()
     if 'adb' not in usb or 'uac2' not in usb:
         raise ValueError('USB functions must include adb and uac2')
-    adb = root / 'etc/profile.d/adbd.sh'
-    if adb.exists() and 'ADB_TCP_PORT=' in adb.read_text():
-        raise ValueError('Network ADB must remain disabled')
+    for name, target in [('root/.ssh', '/userdata/xiaoai/ssh'),
+                         ('adb_keys', '/userdata/xiaoai/adb/adb_keys')]:
+        if not (root / name).is_symlink() or str((root / name).readlink()) != target:
+            raise ValueError('Missing persistent credential path: ' + name)
+        if (root / target.lstrip('/')).exists():
+            raise ValueError('Credentials must be provisioned after flashing: ' + target)
+    for name in ['usr/sbin/dropbear', 'etc/init.d/S50dropbear', 'etc/profile.d/adbd.sh']:
+        if not (root / name).is_file():
+            raise ValueError('Missing maintenance runtime file: ' + name)
+    if 'BR2_PACKAGE_ANDROID_ADBD_TCP_PORT=0' not in config or 'BR2_PACKAGE_ANDROID_ADBD_SECURE=y' in config:
+        raise ValueError('ADB TCP and credentials must be provisioned at runtime')
+    if not (sdk / 'buildroot/package/android-adbd/0009-xiaoai-explicit-authenticated-tcp.patch').is_file():
+        raise ValueError('Missing ADB TCP authentication patch')
+    adb = (root / 'etc/profile.d/adbd.sh').read_text()
+    ssh = (root / 'etc/init.d/S50dropbear').read_text()
+    if 'export ADB_SECURE=1' not in adb or '-s /userdata/xiaoai/adb/adb_keys' not in adb:
+        raise ValueError('Network ADB must require an enrolled key')
+    if ' -- -s ' not in ssh or 'root:*:' not in (root / 'etc/shadow').read_text():
+        raise ValueError('SSH password login must be disabled')
     fstab = (root / 'etc/fstab').read_text().splitlines()
     mounts = {fields[1]: fields[2] for line in fstab if not line.lstrip().startswith('#') and len(fields := line.split()) >= 3}
     for mount in ['/tmp', '/var/log']:

@@ -44,6 +44,8 @@ def main():
     if recipe.count('--localstatedir=/data\n') != 1:
         raise ValueError('Expected official BlueZ local state directory')
     bluez.write_text(recipe.replace('--localstatedir=/data\n', '--localstatedir=/userdata/xiaoai\n'))
+    copy(board / 'android-adbd-explicit-authenticated-tcp.patch',
+         sdk / 'buildroot/package/android-adbd/0009-xiaoai-explicit-authenticated-tcp.patch')
     copy(board / 'RK3308MINIALL_XIAOAI_DDR130.ini', sdk / 'rkbin/RKBOOT/RK3308MINIALL_XIAOAI_DDR130.ini')
     provenance = json.loads((board / 'provenance.json').read_text())
     for entry in provenance['loaderSource']['files']:
@@ -65,6 +67,9 @@ def main():
         stream.write('\ndtb-$(CONFIG_ARCH_ROCKCHIP) += rk3308-xiaoai.dtb\n')
     overlay = chip / 'overlays/xiaoai'
     shutil.copytree(PROJECT / 'overlay', overlay)
+    (overlay / 'root').mkdir()
+    (overlay / 'root/.ssh').symlink_to('/userdata/xiaoai/ssh')
+    (overlay / 'adb_keys').symlink_to('/userdata/xiaoai/adb/adb_keys')
     service = overlay / 'usr/lib/xiaoai/device'
     service.mkdir(parents=True)
     copy(args.binary, service / 'xiaoai-device', 0o755)
