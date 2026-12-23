@@ -67,9 +67,6 @@ def main():
         stream.write('\ndtb-$(CONFIG_ARCH_ROCKCHIP) += rk3308-xiaoai.dtb\n')
     overlay = chip / 'overlays/xiaoai'
     shutil.copytree(PROJECT / 'overlay', overlay)
-    (overlay / 'root').mkdir()
-    (overlay / 'root/.ssh').symlink_to('/userdata/xiaoai/ssh')
-    (overlay / 'adb_keys').symlink_to('/userdata/xiaoai/adb/adb_keys')
     service = overlay / 'usr/lib/xiaoai/device'
     service.mkdir(parents=True)
     copy(args.binary, service / 'xiaoai-device', 0o755)
