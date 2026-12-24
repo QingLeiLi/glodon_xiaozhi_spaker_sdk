@@ -114,7 +114,9 @@ Ubuntu 22.04 主机安装独立的 python2 包，供官方 U-Boot 的 PYTHON=pyt
 
 ## 刷机与首次配置
 
-先完成云构建并下载 firmware artifact，RKDevTool 使用 update.img；MiniLoaderAll.bin 使用 DDR1.30 兼容输入。分区起点和镜像校验见 artifact 中的 parameter.txt、package-file 与 SHA256SUMS.txt。完整 update.img 包含 userdata 镜像，刷入后需重新下发配置；本轮不对原始全 Flash 备份做改动。
+先完成云构建并下载 firmware artifact，RKDevTool 使用 update.img；MiniLoaderAll.bin 使用 DDR1.30 兼容输入。分区起点和镜像校验见 artifact 中的 parameter.txt、package-file 与 SHA256SUMS.txt。完整 update.img 包含 userdata 镜像。镜像会创建 `/userdata/xiaoai`。私有仓库可在 Actions 设置多行 Secret `RK3308_USERDATA_SETTINGS`，内容只需下面的 Wi-Fi 和 Device 配置。运行工作流时选择 `provision_userdata`，生成的 update.img 会直接携带配置，开机按原流程联网并启动 Device。这份镜像包含私有配置，供自己的设备刷入。关闭该选项时可通过 USB ADB 下发配置。
+
+在本地 Linux 固件构建中，可向 `tools/prepare.py` 传入 `--userdata-settings /path/to/settings.env` 实现同样的预置。
 
 SDK 根目录 `settings.env` 中填写，或 `--provision --settings /Users/lql/Downloads/xiaoai/settings.env` 复用现有项目配置：
 

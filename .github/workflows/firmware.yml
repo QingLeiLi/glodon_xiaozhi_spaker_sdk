@@ -2,6 +2,11 @@ name: Build RK3308 official BSP firmware
 
 on:
   workflow_dispatch:
+    inputs:
+      provision_userdata:
+        description: Embed RK3308_USERDATA_SETTINGS in userdata.img (private repository)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,7 +48,24 @@ jobs:
           cargo +1.96.0 install cargo-zigbuild --locked --version 0.23.0
           sh scripts/build-rust.sh device rk3308
       - name: Apply isolated board and product layer
-        run: python3 projects/rk3308-firmware/tools/prepare.py "$RK_SDK_DIR" --binary target/aarch64-unknown-linux-musl/release/xiaoai-device
+        env:
+          PROVISION_USERDATA: ${{ inputs.provision_userdata }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+          USERDATA_SETTINGS: ${{ inputs.provision_userdata && secrets.RK3308_USERDATA_SETTINGS || '' }}
+        run: |
+          args=()
+          if [ "$PROVISION_USERDATA" = true ]; then
+            if [ "$REPO_PRIVATE" != true ] || [ -z "$USERDATA_SETTINGS" ]; then
+              echo 'Provisioned firmware requires a private repository and the RK3308_USERDATA_SETTINGS secret.' >&2
+              exit 1
+            fi
+            settings_file=$(mktemp)
+            trap 'rm -f "$settings_file"' EXIT
+            printf '%s\n' "$USERDATA_SETTINGS" > "$settings_file"
+            args=(--userdata-settings "$settings_file")
+          fi
+          unset USERDATA_SETTINGS
+          python3 projects/rk3308-firmware/tools/prepare.py "$RK_SDK_DIR" --binary target/aarch64-unknown-linux-musl/release/xiaoai-device "${args[@]}"
       - name: Restore downloaded Buildroot sources
         id: downloads
         uses: actions/cache/restore@v4

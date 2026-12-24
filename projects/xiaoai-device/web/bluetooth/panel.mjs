@@ -8,7 +8,7 @@ const labels = {
   forget: ['正在删除配对记录…', '已忘记设备。'],
 };
 const errors = {
-  UNAUTHORIZED: '令牌不正确，请重新输入。',
+  UNAUTHORIZED: '请直接打开设备上的蓝牙管理页。',
   CAPABILITY_UNAVAILABLE: '蓝牙管理暂不可用。请确认设备使用支持 BlueZ 的固件，且蓝牙适配器已启动。',
   BLUETOOTH_DEVICE_NOT_FOUND: '设备当前不可用。将音响切到配对模式后重新扫描。',
   BLUETOOTH_PAIRING_FAILED: '配对失败。确认音响仍处于配对模式，然后重试。',
@@ -35,20 +35,18 @@ class ControlError extends Error {
   }
 }
 
-function createClient(token) {
-  const lifetime = new AbortController();
+function createClient() {
   return {
-    close: () => lifetime.abort(),
     async call(capability, action, params = {}, options = {}) {
       let response;
       let result;
       try {
-        response = await fetch('/v1/control', {
+        response = await fetch('/bluetooth/control', {
           method: 'POST',
-          headers: {authorization: `Bearer ${token}`, 'content-type': 'application/json'},
+          headers: {'content-type': 'application/json'},
           body: JSON.stringify({capability, action, params, timeout_ms: 5000, ...options}),
           cache: 'no-store',
-          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(8500)]),
+          signal: AbortSignal.timeout((options.timeout_ms ?? 5000) + 3500),
         });
         result = await response.json();
       } catch {
@@ -206,6 +204,7 @@ async function refresh(session) {
   const inventory = await session.client.call('bluetooth', 'list');
   if (active !== session) return;
   session.inventory = inventory;
+  element('panel').hidden = false;
   render(session);
   handleChallenge(session, inventory.challenge);
 }
@@ -226,16 +225,8 @@ async function watch(session) {
 }
 
 async function execute(session, action, address) {
-  const { operation_id: id } = await session.client.call('bluetooth', action, address ? {address} : {},
-    {wait:'accepted',timeout_ms: action === 'scan' ? 18000 : 55000});
-  const deadline = performance.now() + 62000;
-  while (active === session && performance.now() < deadline) {
-    const operation = await session.client.call('operation', 'get', {operation_id:id});
-    if (operation?.status === 'completed') return;
-    if (operation?.status === 'failed') throw new ControlError(operation.error?.code, operation.error?.message);
-    await wait(420);
-  }
-  throw new ControlError('TIMEOUT');
+  await session.client.call('bluetooth', action, address ? {address} : {},
+    {timeout_ms: action === 'scan' ? 18000 : 55000});
 }
 
 async function handle(action, address, confirmed = false) {
@@ -281,46 +272,20 @@ async function handle(action, address, confirmed = false) {
   }
 }
 
-element('login').addEventListener('submit', async event => {
-  event.preventDefault();
-  const token = element('token').value.trim();
-  if (!token) return;
-  const submit = event.target.querySelector('button');
-  submit.disabled = true;
-  const session = {client:createClient(token), inventory:null};
-  active = session;
-  report('正在读取蓝牙状态…');
+active = {client: createClient(), inventory: null};
+report('正在读取蓝牙状态…');
+async function connect() {
   try {
-    await refresh(session);
-    element('token').value = '';
-    element('login').hidden = true;
-    element('panel').hidden = false;
-    element('logout').hidden = false;
-    element('scan').focus();
+    await refresh(active);
     report('');
-    void watch(session);
   } catch (error) {
-    session.client.close();
-    active = null;
+    active.offline = true;
     report(error.message, true);
-    element('token').focus();
-  } finally {
-    submit.disabled = false;
   }
-});
-
+  void watch(active);
+}
+void connect();
 element('scan').addEventListener('click', () => { void handle('scan'); });
-element('logout').addEventListener('click', () => {
-  active?.client.close();
-  active = null;
-  closeDialog();
-  element('panel').hidden = true;
-  element('logout').hidden = true;
-  element('login').hidden = false;
-  element('adapter').textContent = '连接到设备后可以管理蓝牙输出。';
-  element('token').focus();
-  report('');
-});
 element('dialog-form').addEventListener('submit', event => {
   event.preventDefault();
   void dialogAction?.approve?.(element('pin').value);

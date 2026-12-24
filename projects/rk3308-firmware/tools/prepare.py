@@ -22,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sdk', type=Path)
     parser.add_argument('--binary', type=Path, required=True)
+    parser.add_argument('--userdata-settings', type=Path, help='Settings to provision into userdata.img')
     args = parser.parse_args()
     sdk = args.sdk.resolve(strict=True)
     baseline = json.loads((PROJECT / 'baseline.lock.json').read_text())
@@ -38,6 +39,12 @@ def main():
     copy(board / 'rk3308-xiaoai.dts', sdk / 'kernel/arch/arm64/boot/dts/rockchip/rk3308-xiaoai.dts')
     copy(board / 'rk3308_xiaoai.config', sdk / 'kernel/arch/arm64/configs/rk3308_xiaoai.config')
     copy(board / 'rockchip_rk3308_xiaoai_release_defconfig', sdk / 'buildroot/configs/rockchip_rk3308_xiaoai_release_defconfig')
+    userdata = sdk / 'device/rockchip/common/extra-parts/xiaoai-userdata/xiaoai'
+    userdata.mkdir(parents=True, mode=0o700)
+    if args.userdata_settings:
+        subprocess.run(['node', str(PROJECT / 'tools/provision.mjs'),
+                        '--settings', str(args.userdata_settings.resolve(strict=True)),
+                        '--output', str(userdata)], check=True)
     # BlueZ default storage is outside the writable userdata partition.
     bluez = sdk / 'buildroot/package/bluez5_utils/bluez5_utils.mk'
     recipe = bluez.read_text()
@@ -84,7 +91,7 @@ def main():
                               'deviceBinarySha256': hashlib.sha256(args.binary.read_bytes()).hexdigest(),
                               'productGitCommit': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
                               'deviceSourceCommit': device_origin,
-                              'credentialProvisioning': 'USB ADB to /userdata; no fixed credentials in firmware'}, indent=2) + '\n')
+                              'credentialProvisioning': 'user-provided userdata image' if args.userdata_settings else 'USB ADB to /userdata'}, indent=2) + '\n')
     print('Applied board layer; no personal SDK application or credentials imported')
 
 

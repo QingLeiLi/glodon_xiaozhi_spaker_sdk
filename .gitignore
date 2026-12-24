@@ -1,5 +1,6 @@
 /target/
 /dist/
+/device/rockchip/common/extra-parts/xiaoai-userdata/
 settings.env
 *.log
 .DS_Store

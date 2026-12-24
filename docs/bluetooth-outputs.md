@@ -41,6 +41,6 @@ printf '%s\n' '{"capability":"audio_output","action":"list"}' |
 
 ## 网页管理
 
-更新 Device 后，在同一个设备地址打开 `/bluetooth`，用 Device 的 HTTP 令牌连接。让音响进入配对模式，点「扫描附近设备」，再选「配对并连接」。需要验证码时按页面提示操作。已配对设备可以单独连接、断开和忘记。忘记设备会删除这台小智保存的配对记录。页面显示的「可播放」来自 BlueALSA，播放器是否已注册请在 MA 中查看。ADB 配对命令也可继续使用。
+更新 Device 后，在同一个设备地址打开 `/bluetooth`，页面会直接读取蓝牙状态。让音响进入配对模式，点「扫描附近设备」，再选「配对并连接」。需要验证码时按页面提示操作。已配对设备可以单独连接、断开和忘记。忘记设备会删除这台小智保存的配对记录。页面显示的「可播放」来自 BlueALSA，播放器是否已注册请在 MA 中查看。ADB 配对命令也可继续使用。
 
-网页使用统一的 `/v1/control` 和 Bearer 鉴权。蓝牙管理能力为 `bluetooth.list`、`scan`、`pair`、`confirm`、`connect`、`disconnect` 和 `forget`。耗时操作可用 `wait: "accepted"` 提交，并通过 `operation.get` 查询。配对时 `bluetooth.list` 可能返回当前确认项，`bluetooth.confirm` 使用对应的 `challenge_id`。管理模块通过 Rust 的 `Radio` 接口调用平台后端；小智使用 BlueZ，设备页面和控制协议可以复用到其他平台。已有 `audio_output.list` 继续为网关提供播放输出。
+网页通过同源的 `/bluetooth/control` 调用蓝牙操作。网关继续使用带 Bearer 鉴权的 `/v1/control`。蓝牙管理能力为 `bluetooth.list`、`scan`、`pair`、`confirm`、`connect`、`disconnect` 和 `forget`。耗时操作可用 `wait: "accepted"` 提交，并通过 `operation.get` 查询。配对时 `bluetooth.list` 可能返回当前确认项，`bluetooth.confirm` 使用对应的 `challenge_id`。管理模块通过 Rust 的 `Radio` 接口调用平台后端；小智使用 BlueZ，设备页面和控制协议可以复用到其他平台。已有 `audio_output.list` 继续为网关提供播放输出。

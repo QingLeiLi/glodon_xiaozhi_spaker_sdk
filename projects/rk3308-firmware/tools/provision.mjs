@@ -2,16 +2,18 @@ import { readFile, writeFile, mkdir, chmod } from 'node:fs/promises';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pbkdf2Sync } from 'node:crypto';
+import { parseArgs } from 'node:util';
 import { parseEnv } from '../../shared/env.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
-const args=process.argv.slice(2);
-if(args.length && (args.length!==2||args[0]!=='--settings'))throw new Error('Usage: --settings PATH (optional)');
-const settings=resolve(args[1]||join(root,'settings.env'));
+const { values } = parseArgs({options:{settings:{type:'string'},output:{type:'string'}}});
+const settings=resolve(values.settings||join(root,'settings.env'));
 const env={...parseEnv(await readFile(join(root,'settings.env.example'),'utf8')),...parseEnv(await readFile(settings,'utf8'))};
 const token=env.RK3308_DEVICE_TOKEN||env.XIAOAI_DEVICE_TOKEN;
 if(!/^[A-Za-z0-9_-]{16,}$/.test(token??''))throw new Error('Set a fixed 16+ character RK3308_DEVICE_TOKEN or XIAOAI_DEVICE_TOKEN in settings.env');
 if(!Number.isInteger(Number(env.DEVICE_PORT))||Number(env.DEVICE_PORT)<1||Number(env.DEVICE_PORT)>65535)throw new Error('Invalid DEVICE_PORT');
-const folder=join(root,'dist/rk3308-provision');
+const folder=values.output ? resolve(values.output) : join(root,'dist/rk3308-provision');
+await mkdir(folder,{recursive:true,mode:0o700});
+await chmod(folder,0o700);
 await mkdir(join(folder,'device'),{recursive:true,mode:0o700});
 const config=JSON.parse(await readFile(join(root,'projects/xiaoai-device/profiles/rk3308.json'),'utf8'));
 config.http={listen:`${env.DEVICE_LISTEN_HOST}:${env.DEVICE_PORT}`,token};
@@ -33,7 +35,7 @@ if(env.RK3308_WIFI_SSID){
   const {rm}=await import('node:fs/promises');
   await rm(join(folder,'network/wpa_supplicant.conf'),{force:true});
 }
-await writeFile(join(folder,'apply.sh'),`#!/bin/sh
+if (!values.output) await writeFile(join(folder,'apply.sh'),`#!/bin/sh
 set -eu
 umask 077
 [ "$(id -u)" = 0 ] || { echo 'Run as root through USB ADB'; exit 1; }

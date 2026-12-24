@@ -65,7 +65,15 @@ def audit(sdk):
             raise ValueError('Runtime logs must reside in memory: ' + mount)
     if mounts.get('/userdata') != 'ext4':
         raise ValueError('/userdata must use journaled ext4')
-    features = subprocess.check_output(['dumpe2fs', '-h', str(sdk / 'output/firmware/userdata.img')], text=True, stderr=subprocess.DEVNULL)
+    userdata_img = sdk / 'output/firmware/userdata.img'
+    userdata_src = sdk / 'device/rockchip/common/extra-parts/xiaoai-userdata/xiaoai'
+    for path in ['xiaoai', *('xiaoai/' + str(p.relative_to(userdata_src))
+                            for p in userdata_src.rglob('*') if p.is_file())]:
+        stat = subprocess.check_output(['debugfs', '-R', 'stat /' + path, str(userdata_img)],
+                                       text=True, stderr=subprocess.DEVNULL)
+        if not stat.startswith('Inode:'):
+            raise ValueError('Missing userdata image entry: /' + path)
+    features = subprocess.check_output(['dumpe2fs', '-h', str(userdata_img)], text=True, stderr=subprocess.DEVNULL)
     if 'has_journal' not in features:
         raise ValueError('userdata image has no journal; check its filesystem size')
     print('Rootfs audit passed: private provisioning, one audio owner, USB recovery, RAM runtime')

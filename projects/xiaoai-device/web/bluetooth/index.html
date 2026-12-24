@@ -14,16 +14,8 @@
   </header>
   <main class="shell">
     <div class="heading">
-      <div><h1>蓝牙音响</h1><p id="adapter" class="muted">连接到设备后可以管理蓝牙输出。</p></div>
-      <button id="logout" class="quiet" type="button" hidden>退出管理</button>
+      <div><h1>蓝牙音响</h1><p id="adapter" class="muted">正在读取蓝牙状态…</p></div>
     </div>
-    <form id="login" class="card login">
-      <div><label for="token">Device 访问令牌</label><p class="muted" id="token-help">使用设备配置里的 HTTP 令牌。</p></div>
-      <div class="input-row">
-        <input id="token" type="password" required autocomplete="off" aria-describedby="token-help">
-        <button type="submit" class="primary">连接</button>
-      </div>
-    </form>
     <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
     <section id="panel" hidden aria-label="蓝牙设备列表">
       <section class="card">

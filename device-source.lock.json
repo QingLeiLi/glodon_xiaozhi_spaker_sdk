@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "originRepository": "QingLeiLi/xiaoai",
-  "originCommit": "2a467190f4e1f2f56a9e5b0a65b17e5949baf1f7",
+  "originCommit": "362a0ccbf84b11318322586355d22330a22cc5d4",
   "scope": "Shared Device controller source snapshot; edit in xiaoai and refresh with scripts/sync-sdk-device.py",
   "adaptations": [
     "Workspace contains Device only; Cargo.lock pruned offline with all dependency versions checked against origin"
@@ -14,7 +14,7 @@
     "LICENSES/THIRD_PARTY_LICENSES.txt": "d0b040f843db32f88351e1928e12266a3590f2eb15186d272f1276d67fb33266",
     "NOTICE.md": "dc8c15832f50ef1b949492d44b42801536d95adb4220dd27d65c90c083712b8a",
     "docs/api.md": "b48f54ab8b60383f58fc5864578f987aebf5cb6de31ae545578c41bc4602fe57",
-    "docs/bluetooth-outputs.md": "27633b2a225ebd175faaf523acc8c2aea2728e446ace31ddcb8b31bbba1fc140",
+    "docs/bluetooth-outputs.md": "46277da23605bde859794a59a1fcecb87e14b18b8badd58129ad65c0696b5bbf",
     "docs/capabilities.md": "7770bde6ceee216a3f4ba8fdb226fe031a3e8cd5c26889f224a3ba44e489a712",
     "docs/music-ducking.md": "4fb1073228b02c2cabdc9358190cc079b4a18d2b8ef0e314b9bca18722d9d0df",
     "docs/rk3308-ma.md": "22384db31864fb7f004b924a56ea6b43fa268f299f0a11350e73636f003ef2a1",
@@ -43,11 +43,11 @@
     "projects/xiaoai-device/src/protocol.rs": "896805366d53bf0a758d3163ba054c87673be47c7cc9aa9ce5e951952ec1b163",
     "projects/xiaoai-device/src/shell.rs": "425cfaed267c9432c3eddb7cb30f195adcb9a4d8eb7dacf24c7f3101de87f362",
     "projects/xiaoai-device/src/speaker.rs": "d7353a16be44753406feb672c3b5d9fe63162e5500c0a89b7a714094804f85d4",
-    "projects/xiaoai-device/src/transport.rs": "4e88bd3fde322739408165986cc0ff96015cf619d35782048acf0230bfab95a4",
+    "projects/xiaoai-device/src/transport.rs": "6aa7b76c0b96400a4c2ca098eeeae7af50500f60da080fca15173f40c15865f5",
     "projects/xiaoai-device/tests/control.rs": "03ca99952421b7bdaf3e19674388d6d535175655fea83e51c7968287ab8b45b4",
-    "projects/xiaoai-device/web/bluetooth/index.html": "7faa3777540c3e6bfca26c08e5214517f6063f8df323d85b38e37862de9f48e8",
-    "projects/xiaoai-device/web/bluetooth/panel.css": "542478d5f6c95312ea5f0cf0eb3d00794058ea7214c70c098b4226f79c8888f9",
-    "projects/xiaoai-device/web/bluetooth/panel.mjs": "d78efef13900db14d5661b0bb4e6fda939745d427e25c9fd5cf5cfd4dc2bbad9",
+    "projects/xiaoai-device/web/bluetooth/index.html": "3b375fb4f39fcc646597af21efc9ebb7e0906157d3b6627274fe23668c39f6d9",
+    "projects/xiaoai-device/web/bluetooth/panel.css": "fb7e61b55407c4a9d516a4fc731c2279b3e3e9a87d422cdf260d6ad2d0870903",
+    "projects/xiaoai-device/web/bluetooth/panel.mjs": "c3218ad8422009dacc6a04f98f153c2b759513500e43d9f7d0c1a2e03fab2156",
     "projects/xiaoai-device/web/device.html": "0e9833cc6ca1535c32cc5136ccb103c55016f318008f98a4ddb4b84183c2ec79",
     "rust-toolchain.toml": "75cd8d73777ba32f23fcf6d5a7f49019b4a7c8ebe34a06ceb5a40d1c21ab8ffc",
     "scripts/build-rust.sh": "ad876639618a089e914af34b5396eb3e38efb4a6beccc95373fbb64bcb5da0e4",

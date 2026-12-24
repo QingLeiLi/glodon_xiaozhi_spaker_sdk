@@ -92,8 +92,7 @@ async fn route(
     engine: Arc<Engine>,
     token: Option<Arc<String>>,
 ) -> Result<Response<Body>, Infallible> {
-    // The self-contained UI contains no credentials and uses same-origin
-    // authenticated fetch. No CORS exception or extra service is needed.
+    // Static assets contain no credentials.
     if let Some((mime, content)) = (request.method() == Method::GET)
         .then(|| web_asset(request.uri().path()))
         .flatten()
@@ -103,7 +102,7 @@ async fn route(
             .header("content-type", mime)
             .header("cache-control", "no-store")
             .header("x-content-type-options", "nosniff")
-            .header("referrer-policy", "no-referrer")
+            .header("referrer-policy", if request.uri().path().starts_with("/bluetooth") { "same-origin" } else { "no-referrer" })
             .header("content-security-policy", "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
             .body(body(content))
             .unwrap());
@@ -114,7 +113,24 @@ async fn route(
             &json!({"status":"ok","backend":engine.backend_name(),"version":env!("CARGO_PKG_VERSION")}),
         ));
     }
-    if let Some(token) = token {
+    let bluetooth_panel = request.uri().path() == "/bluetooth/control";
+    if bluetooth_panel {
+        let host = request.headers().get("host").and_then(|v| v.to_str().ok());
+        let origin = request
+            .headers()
+            .get("origin")
+            .and_then(|v| v.to_str().ok());
+        let same_origin = host.zip(origin).is_some_and(|(host, origin)| {
+            origin == format!("http://{host}") || origin == format!("https://{host}")
+        });
+        if !same_origin {
+            return Ok(error(
+                String::new(),
+                ApiError::new("UNAUTHORIZED", "use the same-origin Bluetooth panel"),
+            ));
+        }
+    }
+    if let Some(token) = token.filter(|_| !bluetooth_panel) {
         let supplied = request
             .headers()
             .get("authorization")
@@ -152,7 +168,7 @@ async fn route(
             .body(StreamBody::new(stream).boxed_unsync())
             .unwrap());
     }
-    if request.uri().path() != "/v1/control" {
+    if request.uri().path() != "/v1/control" && !bluetooth_panel {
         return Ok(error(
             String::new(),
             ApiError::new("NOT_FOUND", "unknown route"),
@@ -207,6 +223,17 @@ async fn route(
         Ok(r) => r,
         Err(e) => return Ok(error(String::new(), e)),
     };
+    if bluetooth_panel
+        && !matches!(
+            &request, ControlRequest::Single(command) if command.capability == "bluetooth"
+                && command.wait == crate::protocol::Wait::Completed && command.timeout_ms <= 55_000
+        )
+    {
+        return Ok(error(
+            request.id().to_owned(),
+            ApiError::invalid("only completed Bluetooth commands are available here"),
+        ));
+    }
     let reply = engine.submit(request).await;
     let status = reply.error.as_ref().map_or(200, ApiError::http_status);
     Ok(response(status, &reply))
@@ -539,6 +566,48 @@ mod tests {
         )
         .await;
         assert_eq!(control.status(), 401);
+    }
+
+    #[tokio::test]
+    async fn bluetooth_panel_allows_only_same_origin_bluetooth_requests() {
+        let engine = Engine::new(Arc::new(MockBackend::default()));
+        for (origin, payload, expected) in [
+            (
+                "http://device.local:8090",
+                r#"{"capability":"bluetooth","action":"list"}"#,
+                503,
+            ),
+            (
+                "https://other.local",
+                r#"{"capability":"bluetooth","action":"list"}"#,
+                401,
+            ),
+            (
+                "http://device.local:8090",
+                r#"{"capability":"volume","action":"get"}"#,
+                400,
+            ),
+            (
+                "http://device.local:8090",
+                r#"{"commands":[{"capability":"bluetooth","action":"list"}]}"#,
+                400,
+            ),
+        ] {
+            let response = memory_http(
+                engine.clone(),
+                Request::builder()
+                    .method(Method::POST)
+                    .uri("/bluetooth/control")
+                    .header("host", "device.local:8090")
+                    .header("origin", origin)
+                    .header("content-type", "application/json")
+                    .body(Full::new(Bytes::from_static(payload.as_bytes())))
+                    .unwrap(),
+                Some("test-token"),
+            )
+            .await;
+            assert_eq!(response.status(), expected);
+        }
     }
 
     #[tokio::test]
