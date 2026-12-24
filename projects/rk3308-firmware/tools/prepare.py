@@ -53,6 +53,17 @@ def main():
     bluez.write_text(recipe.replace('--localstatedir=/data\n', '--localstatedir=/userdata/xiaoai\n'))
     copy(board / 'android-adbd-explicit-authenticated-tcp.patch',
          sdk / 'buildroot/package/android-adbd/0009-xiaoai-explicit-authenticated-tcp.patch')
+    # The single-RTL8723DS BSP path builds the UART module but only ships
+    # the Wi-Fi module. wifibt-init.sh loads hci_uart from the flat module path.
+    wifibt = sdk / 'device/rockchip/common/scripts/post-wifibt.sh'
+    recipe = wifibt.read_text()
+    rtl = '\tif [[ "$RK_WIFIBT_MODULES" =~ "RTL" ]];then\n\t\techo "Copy RTL file to rootfs"\n'
+    if recipe.count(rtl) != 1:
+        raise ValueError('Expected BSP Realtek module installation block')
+    install_uart = ('\t\tif [[ "$RK_WIFIBT_MODULES" = "RTL8723DS" ]]; then\n'
+                    '\t\t\tcp "$RKWIFIBT_DIR/drivers/bluetooth_uart_driver/hci_uart.ko" "$TARGET_DIR/lib/modules/"\n'
+                    '\t\tfi\n')
+    wifibt.write_text(recipe.replace(rtl, rtl + install_uart))
     copy(board / 'RK3308MINIALL_XIAOAI_DDR130.ini', sdk / 'rkbin/RKBOOT/RK3308MINIALL_XIAOAI_DDR130.ini')
     provenance = json.loads((board / 'provenance.json').read_text())
     for entry in provenance['loaderSource']['files']:

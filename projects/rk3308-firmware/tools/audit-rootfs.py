@@ -24,6 +24,11 @@ def audit(sdk):
                  'usr/share/alsa/alsa.conf', 'usr/bin/adbd', 'etc/init.d/S42xiaoai-network', 'etc/init.d/S80xiaoai-device', 'etc/xiaoai-build.json']:
         if not (root / name).is_file():
             raise ValueError('Missing runtime file: ' + name)
+    for name in ['lib/modules/hci_uart.ko', 'lib/firmware/rtlbt/rtl8723d_fw',
+                 'lib/firmware/rtlbt/rtl8723d_config', 'usr/bin/rtk_hciattach',
+                 'usr/bin/wifibt-init.sh']:
+        if not (root / name).is_file():
+            raise ValueError('Missing RTL8723DS Bluetooth runtime file: ' + name)
     for name in ['bluealsa', 'bluealsa-aplay', 'bluetoothctl']:
         if not any((root / directory / name).is_file() for directory in ['usr/bin', 'usr/sbin']):
             raise ValueError('Missing Bluetooth command: ' + name)
