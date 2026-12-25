@@ -166,7 +166,7 @@ impl Radio for Bluez {
                     .await
                     .map_err(|_| unavailable())?;
             }
-            let filter = HashMap::from([("Transport", Value::from("bredr"))]);
+            let filter = HashMap::from([("Transport", Value::from("auto"))]);
             proxy
                 .call::<_, _, ()>("SetDiscoveryFilter", &(filter,))
                 .await
@@ -175,7 +175,7 @@ impl Radio for Bluez {
                 .call::<_, _, ()>("StartDiscovery", &())
                 .await
                 .map_err(bus_error)?;
-            tokio::time::sleep(Duration::from_secs(10)).await;
+            tokio::time::sleep(Duration::from_secs(20)).await;
             proxy.call("StopDiscovery", &()).await.map_err(bus_error)
         })
     }

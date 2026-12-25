@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "originRepository": "QingLeiLi/xiaoai",
-  "originCommit": "362a0ccbf84b11318322586355d22330a22cc5d4",
+  "originCommit": "3684b0f5646b58ef488489e4e99f3dc2cca15529",
   "scope": "Shared Device controller source snapshot; edit in xiaoai and refresh with scripts/sync-sdk-device.py",
   "adaptations": [
     "Workspace contains Device only; Cargo.lock pruned offline with all dependency versions checked against origin"
@@ -31,7 +31,7 @@
     "projects/xiaoai-device/src/audio/play.rs": "f04b18ff378dcd942660de65b0321c2e5e6b9c4b8b0e420bafdf23589ff31e8d",
     "projects/xiaoai-device/src/backend.rs": "626467a16532638ef73acb716b2aad389bc0a83aad9fda5d02623f02c003d3c9",
     "projects/xiaoai-device/src/bluetooth.rs": "80823b4c8361e71f19fb5874cf061f7538a04dde6088437d9bb8d8b59d81c528",
-    "projects/xiaoai-device/src/bluetooth/bluez.rs": "d11fffe78993cefcbd85269740b146980f4b06720d0bb31769f7f4009ea053a1",
+    "projects/xiaoai-device/src/bluetooth/bluez.rs": "4d0f4fe0445e8499aa3f3910e2e3a1e1bf8b8f2d998271f6cbc8038991728411",
     "projects/xiaoai-device/src/bluetooth/management.rs": "6056c6fa4685adafdbcb096effc13de597cbaa0590c40b7fe5757c03f6fbd02b",
     "projects/xiaoai-device/src/buttons.rs": "f7232d8257c772810f821fdce8d838edf7ac4b8f359612c099e0f2bea72e5f6f",
     "projects/xiaoai-device/src/config.rs": "2e612acb0fcffdb31ac2946f0b38fab433d38c7843efe5ad63a6823840d99290",
@@ -47,7 +47,7 @@
     "projects/xiaoai-device/tests/control.rs": "03ca99952421b7bdaf3e19674388d6d535175655fea83e51c7968287ab8b45b4",
     "projects/xiaoai-device/web/bluetooth/index.html": "3b375fb4f39fcc646597af21efc9ebb7e0906157d3b6627274fe23668c39f6d9",
     "projects/xiaoai-device/web/bluetooth/panel.css": "fb7e61b55407c4a9d516a4fc731c2279b3e3e9a87d422cdf260d6ad2d0870903",
-    "projects/xiaoai-device/web/bluetooth/panel.mjs": "c3218ad8422009dacc6a04f98f153c2b759513500e43d9f7d0c1a2e03fab2156",
+    "projects/xiaoai-device/web/bluetooth/panel.mjs": "bf3c52bd6fbde775c2f2e37f470e73ab85aed7e0066a2c382adb3a1208ef2490",
     "projects/xiaoai-device/web/device.html": "0e9833cc6ca1535c32cc5136ccb103c55016f318008f98a4ddb4b84183c2ec79",
     "rust-toolchain.toml": "75cd8d73777ba32f23fcf6d5a7f49019b4a7c8ebe34a06ceb5a40d1c21ab8ffc",
     "scripts/build-rust.sh": "ad876639618a089e914af34b5396eb3e38efb4a6beccc95373fbb64bcb5da0e4",

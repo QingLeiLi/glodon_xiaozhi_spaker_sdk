@@ -226,7 +226,7 @@ async function watch(session) {
 
 async function execute(session, action, address) {
   await session.client.call('bluetooth', action, address ? {address} : {},
-    {timeout_ms: action === 'scan' ? 18000 : 55000});
+    {timeout_ms: action === 'scan' ? 30000 : 55000});
 }
 
 async function handle(action, address, confirmed = false) {
