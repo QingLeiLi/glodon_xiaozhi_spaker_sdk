@@ -45,6 +45,11 @@ def main():
     subprocess.run(['node', str(PROJECT / 'tools/provision.mjs'),
                     '--settings', str(args.userdata_settings.resolve(strict=True)),
                     '--output', str(userdata)], check=True)
+    # Seed the same files that Dropbear and the USB password tool use.
+    ssh = userdata / 'ssh'
+    ssh.mkdir(mode=0o700)
+    for name in ('root-password', 'authorized_keys'):
+        copy(board / 'userdata-ssh' / name, ssh / name, 0o600)
     # BlueZ default storage is outside the writable userdata partition.
     bluez = sdk / 'buildroot/package/bluez5_utils/bluez5_utils.mk'
     recipe = bluez.read_text()

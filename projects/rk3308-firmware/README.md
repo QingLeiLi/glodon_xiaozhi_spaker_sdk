@@ -40,7 +40,7 @@ USB 的 ADB+UAC2 由官方 usbdevice 统一管理。通过 USB ADB 设置 SSH �
 
 ## 启用 SSH 与网络 ADB
 
-刷入包含本功能的固件后，先用 USB ADB 连接。以下示例在 Windows PowerShell 的 platform-tools 目录执行。SSH 支持密码和 OpenSSH 公钥。运行 `adb.exe devices` 会启动本机 ADB 服务并准备客户端密钥。
+默认镜像将 `board/userdata-ssh` 中的密码哈希和 OpenSSH 公钥放入 `/userdata/xiaoai/ssh`。设备联网后可直接使用 `ssh root@小智IP` 登录。要修改密码或公钥，可先用 USB ADB 连接。以下示例在 Windows PowerShell 的 platform-tools 目录执行。SSH 支持密码和 OpenSSH 公钥。运行 `adb.exe devices` 会启动本机 ADB 服务并准备客户端密钥。
 
 设置 root 的 SSH 密码时，在电脑上执行 `adb.exe shell -t xiaoai-ssh-password`，按提示输入两次自选密码。脚本只将密码哈希写到 `/userdata/xiaoai/ssh/root-password`，随后重启 SSH。此后用 `ssh root@小智IP` 登录。运行 `adb.exe shell xiaoai-ssh-password disable` 可关闭密码登录。
 
