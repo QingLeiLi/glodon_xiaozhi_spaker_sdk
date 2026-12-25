@@ -7,24 +7,63 @@ PID=/run/dropbear.pid
 DIR=/userdata/xiaoai/ssh
 HOST_KEY=$DIR/host_ed25519
 
+PASSWORD_HASH=$DIR/root-password
+RUNTIME_SHADOW=/run/xiaoai-ssh.shadow
+
+mount_password() {
+    if ! grep -Eq '^\$6\$[./0-9A-Za-z]{1,16}\$[./0-9A-Za-z]{86}$' "$PASSWORD_HASH"; then
+        echo 'XiaoAI SSH: invalid password hash.' >&2
+        return 1
+    fi
+    if [ -e "$RUNTIME_SHADOW" ] && [ /etc/shadow -ef "$RUNTIME_SHADOW" ]; then
+        return 0
+    fi
+    # Keep the SquashFS shadow file locked. Install the chosen hash at runtime.
+    awk -F: -v OFS=: 'NR == FNR {hash=$0; next} $1 == "root" {$2=hash} {print}' \
+        "$PASSWORD_HASH" /etc/shadow > "$RUNTIME_SHADOW"
+    mount --bind "$RUNTIME_SHADOW" /etc/shadow
+}
+
+clear_password() {
+    if [ -e "$RUNTIME_SHADOW" ] && [ /etc/shadow -ef "$RUNTIME_SHADOW" ]; then
+        umount /etc/shadow
+    fi
+    rm -f "$RUNTIME_SHADOW"
+}
+
 start() {
-    if ! awk '$2 == "/userdata" {mounted=1} END {exit !mounted}' /proc/mounts ||
-       [ ! -s "$DIR/authorized_keys" ]; then
-        echo 'XiaoAI SSH: provision authorized_keys through USB ADB to enable SSH.'
+    if ! awk '$2 == "/userdata" {mounted=1} END {exit !mounted}' /proc/mounts; then
+        return 0
+    fi
+    if [ ! -s "$DIR/authorized_keys" ] && [ ! -s "$PASSWORD_HASH" ]; then
+        echo 'XiaoAI SSH: set a password or install authorized_keys through USB ADB.'
         return 0
     fi
     chmod 700 "$DIR"
-    chmod 600 "$DIR/authorized_keys"
+    if [ -s "$DIR/authorized_keys" ]; then
+        chmod 600 "$DIR/authorized_keys"
+    fi
     if [ ! -s "$HOST_KEY" ]; then
         /usr/bin/dropbearkey -t ed25519 -f "$HOST_KEY" >/dev/null
     fi
     chmod 600 "$HOST_KEY"
-    start-stop-daemon -S -q -o -p "$PID" -x "$DAEMON" -- -s -j -k -p 22 -P "$PID" -r "$HOST_KEY"
+
+    set -- -j -k -p 22 -P "$PID" -r "$HOST_KEY"
+    if [ -s "$PASSWORD_HASH" ]; then
+        mount_password
+    else
+        set -- -s "$@"
+    fi
+    if ! start-stop-daemon -S -q -o -p "$PID" -x "$DAEMON" -- "$@"; then
+        clear_password
+        return 1
+    fi
 }
 
 stop() {
     start-stop-daemon -K -q -o -p "$PID" -x "$DAEMON"
     rm -f "$PID"
+    clear_password
 }
 
 case "${1:-}" in

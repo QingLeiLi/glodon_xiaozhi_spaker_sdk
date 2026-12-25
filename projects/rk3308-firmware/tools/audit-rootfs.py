@@ -50,7 +50,7 @@ def audit(sdk):
             raise ValueError('Missing persistent credential path: ' + name)
         if (root / target.lstrip('/')).exists():
             raise ValueError('Credentials must be provisioned after flashing: ' + target)
-    for name in ['usr/sbin/dropbear', 'etc/init.d/S50dropbear', 'etc/profile.d/adbd.sh']:
+    for name in ['usr/sbin/dropbear', 'etc/init.d/S50dropbear', 'usr/sbin/xiaoai-ssh-password', 'etc/profile.d/adbd.sh']:
         if not (root / name).is_file():
             raise ValueError('Missing maintenance runtime file: ' + name)
     if 'BR2_PACKAGE_ANDROID_ADBD_TCP_PORT=0' not in config or 'BR2_PACKAGE_ANDROID_ADBD_SECURE=y' in config:
@@ -61,8 +61,8 @@ def audit(sdk):
     ssh = (root / 'etc/init.d/S50dropbear').read_text()
     if 'export ADB_SECURE=1' not in adb or '-s /userdata/xiaoai/adb/adb_keys' not in adb:
         raise ValueError('Network ADB must require an enrolled key')
-    if ' -- -s ' not in ssh or 'root:*:' not in (root / 'etc/shadow').read_text():
-        raise ValueError('SSH password login must be disabled')
+    if 'set -- -s ' not in ssh or 'root:*:' not in (root / 'etc/shadow').read_text():
+        raise ValueError('SSH must start with a locked root password until provisioned')
     fstab = (root / 'etc/fstab').read_text().splitlines()
     mounts = {fields[1]: fields[2] for line in fstab if not line.lstrip().startswith('#') and len(fields := line.split()) >= 3}
     for mount in ['/tmp', '/var/log']:

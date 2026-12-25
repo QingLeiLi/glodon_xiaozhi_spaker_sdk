@@ -36,13 +36,15 @@ MA → 飞牛现有 Sendspin 桥接 → Device HTTP → ALSA → RK3308 扬声�
 
 根文件系统用 SquashFS。userdata 使用带日志的 ext4，初始镜像 16 MiB；物理分区仍为原先布局的剩余空间，固件发布前检查 journal。配置写入频率低，服务日志全部留在内存中。沿用已验证的分区起点，rootfs 40 MiB、oem 16 MiB，无 recovery 分区；保留 RKDevTool Maskrom/Loader 和 USB ADB 恢复。
 
-USB 的 ADB+UAC2 由官方 usbdevice 统一管理。通过 USB ADB 写入对应公钥后，SSH（22）和网络 ADB（5555）可独立从局域网直连，无需 SSH 隧道。首启未配置时不启动 Device HTTP；配置完成后使用 Bearer 令牌访问。
+USB 的 ADB+UAC2 由官方 usbdevice 统一管理。通过 USB ADB 设置 SSH 密码或导入各服务的公钥后，SSH（22）和网络 ADB（5555）可独立从局域网直连，无需 SSH 隧道。首启未配置时不启动 Device HTTP；配置完成后使用 Bearer 令牌访问。
 
 ## 启用 SSH 与网络 ADB
 
-刷入包含本功能的固件后，先用 USB ADB 连接。以下示例在 Windows PowerShell 的 platform-tools 目录执行。SSH 需要 OpenSSH 公钥，使用已有的 `id_ed25519.pub`，没有时先用 `ssh-keygen -t ed25519` 创建。运行 `adb.exe devices` 会启动本机 ADB 服务并准备客户端密钥。
+刷入包含本功能的固件后，先用 USB ADB 连接。以下示例在 Windows PowerShell 的 platform-tools 目录执行。SSH 支持密码和 OpenSSH 公钥。运行 `adb.exe devices` 会启动本机 ADB 服务并准备客户端密钥。
 
-先启用 SSH：
+设置 root 的 SSH 密码时，在电脑上执行 `adb.exe shell -t xiaoai-ssh-password`，按提示输入两次自选密码。脚本只将密码哈希写到 `/userdata/xiaoai/ssh/root-password`，随后重启 SSH。此后用 `ssh root@小智IP` 登录。运行 `adb.exe shell xiaoai-ssh-password disable` 可关闭密码登录。
+
+如果使用 SSH 公钥，使用已有的 `id_ed25519.pub`，或先用 `ssh-keygen -t ed25519` 创建。
 
 ```powershell
 .\adb.exe shell "umask 077; mkdir -p /userdata/xiaoai/ssh"
@@ -63,9 +65,9 @@ ssh root@小智IP
 .\adb.exe -s 小智IP:5555 shell
 ```
 
-两份文件可各放多行公钥，每行一把，所有网络可达且持有对应私钥的电脑都能连接。SSH 主机密钥和两份公钥清单保存在 `/userdata/xiaoai`，重启不会重置。SSH 只接受公钥。网络 ADB 使用同一支 BSP 守护进程，启用后 USB ADB 也验证这份 ADB 公钥清单。首次配置后请在拔线前分别验证 USB ADB 和网络 ADB。ADB 私钥保留在控制电脑上。
+两份文件可各放多行公钥，每行一把，所有网络可达且持有对应私钥的电脑都能连接。SSH 主机密钥和两份公钥清单保存在 `/userdata/xiaoai`，重启不会重置。配置过密码后，SSH 同时接受密码和已录入的公钥。网络 ADB 使用同一支 BSP 守护进程，启用后 USB ADB 也验证这份 ADB 公钥清单。首次配置后请在拔线前分别验证 USB ADB 和网络 ADB。ADB 私钥保留在控制电脑上。
 
-Wi‑Fi 连接失败且没有其他 IP 通路时，用 USB ADB 修复 Wi‑Fi，例如重新上传 `/userdata/xiaoai/network/wpa_supplicant.conf`，再运行 `sh /etc/init.d/S42xiaoai-network restart`。系统无法启动时使用 RKDevTool 的 Loader 或 MaskROM 恢复。要关闭任一网络入口，可把对应公钥清单移出原路径，然后重启设备。
+Wi‑Fi 连接失败且没有其他 IP 通路时，用 USB ADB 修复 Wi‑Fi，例如重新上传 `/userdata/xiaoai/network/wpa_supplicant.conf`，再运行 `sh /etc/init.d/S42xiaoai-network restart`。系统无法启动时使用 RKDevTool 的 Loader 或 MaskROM 恢复。要关闭 SSH，移除其公钥清单并禁用密码。要关闭网络 ADB，移除 ADB 公钥清单并重启设备。
 
 ## SDK 的来源与锁定
 
